@@ -162,12 +162,14 @@
                         android:src="@drawable/nc_icon_account" />
 
                     <TextView
+                        android:id="@+id/nc_account_card_title"
                         style="@style/NC.CardTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nc_menu_account" />
 
                     <TextView
+                        android:id="@+id/nc_account_card_sub"
                         style="@style/NC.CardSubtitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

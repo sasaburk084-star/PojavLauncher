@@ -58,19 +58,19 @@ public class MainMenuFragment extends Fragment {
         ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         // Account area.
         View mAccountChip = view.findViewById(R.id.account_chip);
-        Button mAccountButton = view.findViewById(R.id.account_button);
+        View mAccountButton = view.findViewById(R.id.account_button);
         TextView mAccountName = view.findViewById(R.id.account_name);
         TextView mAccountStatus = view.findViewById(R.id.account_status);
         // Feature cards.
-        Button mControlsButton = view.findViewById(R.id.controls_button);
-        Button mSettingsButton = view.findViewById(R.id.settings_card_button);
-        Button mUpdatesButton = view.findViewById(R.id.updates_button);
-        Button mTelegramButton = view.findViewById(R.id.telegram_button);
-        Button mFilesButton = view.findViewById(R.id.files_button);
+        View mControlsButton = view.findViewById(R.id.controls_button);
+        View mSettingsButton = view.findViewById(R.id.settings_card_button);
+        View mUpdatesButton = view.findViewById(R.id.updates_button);
+        View mTelegramButton = view.findViewById(R.id.telegram_button);
+        View mFilesButton = view.findViewById(R.id.files_button);
         // Secondary + play.
-        Button mShareLogsButton = view.findViewById(R.id.share_logs_button);
-        Button mInstallJarButton = view.findViewById(R.id.install_jar_button);
-        Button mPlayButton = view.findViewById(R.id.play_button);
+        View mShareLogsButton = view.findViewById(R.id.share_logs_button);
+        View mInstallJarButton = view.findViewById(R.id.install_jar_button);
+        View mPlayButton = view.findViewById(R.id.play_button);
 
         this.mAccountNameView = mAccountName;
         this.mAccountStatusView = mAccountStatus;
@@ -170,15 +170,17 @@ public class MainMenuFragment extends Fragment {
     /** Карточка NewClient-аккаунта: подключён/нет. */
     private void refreshNcAccount() {
         if (getView() == null || !isAdded()) return;
-        Button nc = getView().findViewById(R.id.account_button);
-        if (nc == null) return;
+        TextView title = getView().findViewById(R.id.nc_account_card_title);
+        TextView sub = getView().findViewById(R.id.nc_account_card_sub);
+        if (title == null) return;
         if (NewClientStore.isLinked(requireContext())) {
-            String t = NewClientStore.userTitle(requireContext());
-            nc.setText(t == null || t.isEmpty()
-                    ? getString(R.string.nc_account_button_linked)
-                    : getString(R.string.nc_account_button_linked) + " · " + t);
+            String u = NewClientStore.userTitle(requireContext());
+            title.setText(R.string.nc_account_button_linked);
+            if (sub != null) sub.setText(u == null || u.isEmpty()
+                    ? getString(R.string.nc_menu_account_sub) : u);
         } else {
-            nc.setText(R.string.nc_account_button);
+            title.setText(R.string.nc_account_button);
+            if (sub != null) sub.setText(R.string.nc_menu_account_sub);
         }
     }
 
