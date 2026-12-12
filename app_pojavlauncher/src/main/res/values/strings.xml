@@ -3,6 +3,7 @@
     <!-- App name part -->
     <string name="app_name">NewClient Launcher</string>
     <string name="app_short_name">NewClient</string>
+    <string name="launcher_short_name">NC Launcher</string>
 
     <!-- Action bar part -->
 
@@ -375,7 +376,7 @@
     <string name="newdl_starting">Reading game metadata…</string>
     <string name="newdl_downloading_metadata">Downloading game metadata (%s)</string>
     <string name="newdl_downloading_game_files">Downloading game… (%d/%d, %.2f MB/s)</string>
-    <string name="newdl_downloading_game_files_size">Downloading game… (%.2f/%.2f MB, %.2f MB/s)</string>
+    <string name="newdl_downloading_game_files_size">Downloading game… %1$d%% · %2$.1f / %3$.1f MB · %4$.1f MB left · %5$.1f MB/s</string>
     <string name="cropper_title">Select image region</string>
     <string name="cropper_lock_vertical">V. lock</string>
     <string name="cropper_lock_horizontal">H. lock</string>

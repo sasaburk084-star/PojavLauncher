@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NewClient Launcher - string additions (Russian).
+  Merge these <string> entries into res/values-ru/strings.xml.
+  Do NOT touch app_name / app_short_name / newdl_*.
+-->
+<resources>
+    <!-- Branding / shell -->
+    <string name="nc_tagline">Minecraft • Fabric 1.21.4</string>
+    <string name="nc_section_menu">МЕНЮ</string>
+    <string name="nc_back">Назад</string>
+    <string name="nc_edit_profile">Изменить профиль</string>
+    <string name="nc_profile_title">Профиль</string>
+    <string name="nc_version_locked">зафиксировано</string>
+    <string name="nc_card_java">Java</string>
+    <string name="nc_card_graphics">Графика</string>
+    <string name="nc_card_controls">Управление и файлы</string>
+
+    <!-- Account chip -->
+    <string name="nc_account_none">Аккаунт не выбран</string>
+    <string name="nc_account_tap">Нажмите, чтобы сменить</string>
+
+    <!-- Main menu cards -->
+    <string name="nc_menu_account">Аккаунт</string>
+    <string name="nc_menu_account_sub">Вход и учётные записи</string>
+    <string name="nc_menu_controls">Управление</string>
+    <string name="nc_menu_controls_sub">Раскладка и кнопки</string>
+    <string name="nc_menu_settings">Настройки</string>
+    <string name="nc_menu_settings_sub">Java, графика, память</string>
+    <string name="nc_menu_updates">Обновления</string>
+    <string name="nc_menu_updates_sub">Проверить обновления</string>
+    <string name="nc_menu_telegram">Telegram</string>
+    <string name="nc_menu_telegram_sub">Чат и поддержка</string>
+    <string name="nc_menu_files">Файлы</string>
+    <string name="nc_menu_files_sub">Папка игры</string>
+</resources>

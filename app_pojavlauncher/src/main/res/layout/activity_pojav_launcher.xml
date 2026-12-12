@@ -1,51 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NewClient Launcher - launcher activity shell.
+  Distinct top bar: brand mark + account area + settings, then the dynamic
+  fragment container and the download/progress strip at the bottom.
+  IDs (account_spinner / setting_button / container_fragment / progress_layout)
+  are kept because LauncherActivity.bindViews() looks them up.
+-->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/transparent">
+    android:background="@drawable/nc_bg_gradient">
 
-    <com.kdt.mcgui.mcAccountSpinner
-        android:id="@+id/account_spinner"
+    <!-- ================= Top bar ================= -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/nc_top_bar"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_52sdp"
+        android:layout_height="@dimen/_60sdp"
+        android:background="@drawable/nc_topbar"
+        app:layout_constraintTop_toTopOf="parent">
 
-        android:dropDownWidth="@dimen/_250sdp"
-        android:dropDownVerticalOffset="@dimen/_52sdp"
+        <ImageView
+            android:id="@+id/nc_brand_mark"
+            android:layout_width="@dimen/_38sdp"
+            android:layout_height="@dimen/_38sdp"
+            android:layout_marginStart="@dimen/_16sdp"
+            android:contentDescription="@string/app_short_name"
+            android:src="@drawable/nc_logo"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-        app:layout_constraintTop_toTopOf="parent" />
+        <com.kdt.mcgui.mcAccountSpinner
+            android:id="@+id/account_spinner"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_60sdp"
+            android:dropDownVerticalOffset="@dimen/_60sdp"
+            android:dropDownWidth="@dimen/_250sdp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/setting_button"
+            app:layout_constraintStart_toEndOf="@id/nc_brand_mark"
+            app:layout_constraintTop_toTopOf="parent" />
 
-    <ImageButton
-        android:id="@+id/setting_button"
-        android:layout_width="@dimen/_52sdp"
-        android:layout_height="@dimen/_52sdp"
-        android:background="?attr/selectableItemBackground"
-        android:src="@drawable/ic_menu_settings"
-        android:scaleType="fitCenter"
-        android:paddingVertical="@dimen/_8sdp"
+        <ImageButton
+            android:id="@+id/setting_button"
+            android:layout_width="@dimen/_60sdp"
+            android:layout_height="@dimen/_60sdp"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="@string/nc_menu_settings"
+            android:padding="@dimen/_17sdp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/nc_icon_settings"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <View
+        android:id="@+id/nc_topbar_divider"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_1sdp"
+        android:background="@color/nc_stroke"
+        app:layout_constraintTop_toBottomOf="@id/nc_top_bar" />
 
-    <!-- Holding most of the dynamic content -->
+    <!-- ================= Dynamic content ================= -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/container_fragment"
-
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@+id/progress_layout"
-        app:layout_constraintTop_toBottomOf="@+id/account_spinner" />
-
+        app:layout_constraintBottom_toTopOf="@id/progress_layout"
+        app:layout_constraintTop_toBottomOf="@id/nc_topbar_divider" />
 
     <com.kdt.mcgui.ProgressLayout
         android:id="@+id/progress_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-
         app:layout_constraintBottom_toBottomOf="parent" />
-
-
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>

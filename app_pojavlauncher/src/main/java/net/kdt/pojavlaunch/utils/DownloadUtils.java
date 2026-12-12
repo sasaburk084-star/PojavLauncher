@@ -14,8 +14,10 @@ import org.apache.commons.io.*;
 
 @SuppressWarnings("IOStreamConstructor")
 public class DownloadUtils {
-    public static final String USER_AGENT = Tools.APP_NAME;
-    private static final int TIME_OUT = 10000;
+    public static final String USER_AGENT = Tools.APP_NAME + "/" + BuildConfig.VERSION_NAME;
+    private static final int TIME_OUT = 30000;
+    private static final int MAX_DOWNLOAD_ATTEMPTS = 3;
+    private static final long RETRY_BACKOFF_MS = 800L;
 
     public static void download(String url, OutputStream os) throws IOException {
         download(new URL(url), os);
@@ -25,68 +27,103 @@ public class DownloadUtils {
         InputStream is = null;
         try {
             // System.out.println("Connecting: " + url.toString());
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestProperty("User-Agent", USER_AGENT);
-            conn.setConnectTimeout(TIME_OUT);
-            conn.setReadTimeout(TIME_OUT);
+            HttpURLConnection conn = openConnection(url);
             conn.setDoInput(true);
             conn.connect();
-            if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
-                throw new IOException("Server returned HTTP " + conn.getResponseCode()
-                        + ": " + conn.getResponseMessage());
+            int responseCode = conn.getResponseCode();
+            if (!isSuccessful(responseCode)) {
+                throw new IOException("Server returned HTTP " + responseCode
+                        + " (" + conn.getResponseMessage() + ") for " + url);
             }
             is = conn.getInputStream();
             IOUtils.copy(is, os);
         } catch (IOException e) {
             throw new IOException("Unable to download from " + url, e);
         } finally {
-            if (is != null) {
-                try {
-                    is.close();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
+            closeQuietly(is);
         }
     }
 
     public static String downloadString(String url) throws IOException {
-        ByteArrayOutputStream bos = new ByteArrayOutputStream();
-        download(url, bos);
-        bos.close();
-        return new String(bos.toByteArray(), StandardCharsets.UTF_8);
+        IOException lastException = null;
+        for (int attempt = 1; attempt <= MAX_DOWNLOAD_ATTEMPTS; attempt++) {
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            try {
+                download(url, bos);
+                bos.close();
+                return new String(bos.toByteArray(), StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                lastException = e;
+                logRetry("string", url, attempt, e);
+                if (attempt < MAX_DOWNLOAD_ATTEMPTS) sleepQuietly(RETRY_BACKOFF_MS * attempt);
+            }
+        }
+        throw new IOException("Unable to download string from " + url
+                + " after " + MAX_DOWNLOAD_ATTEMPTS + " attempts", lastException);
     }
 
     public static void downloadFile(String url, File out) throws IOException {
         FileUtils.ensureParentDirectory(out);
-        try (FileOutputStream fileOutputStream = new FileOutputStream(out)) {
-            download(url, fileOutputStream);
+        IOException lastException = null;
+        for (int attempt = 1; attempt <= MAX_DOWNLOAD_ATTEMPTS; attempt++) {
+            try (FileOutputStream fileOutputStream = new FileOutputStream(out)) {
+                download(url, fileOutputStream);
+                return;
+            } catch (IOException e) {
+                lastException = e;
+                logRetry("file", url, attempt, e);
+                if (attempt < MAX_DOWNLOAD_ATTEMPTS) sleepQuietly(RETRY_BACKOFF_MS * attempt);
+            }
         }
+        throw new IOException("Unable to download " + url
+                + " after " + MAX_DOWNLOAD_ATTEMPTS + " attempts", lastException);
     }
 
     public static void downloadFileMonitored(String urlInput, File outputFile, @Nullable byte[] buffer,
                                              Tools.DownloaderFeedback monitor) throws IOException {
         FileUtils.ensureParentDirectory(outputFile);
+        if (buffer == null) buffer = new byte[65535];
 
-        HttpURLConnection conn = (HttpURLConnection) new URL(urlInput).openConnection();
-        conn.setConnectTimeout(TIME_OUT);
-        conn.setReadTimeout(TIME_OUT);
-        InputStream readStr = conn.getInputStream();
-        try (FileOutputStream fos = new FileOutputStream(outputFile)) {
-            int current;
-            int overall = 0;
-            int length = conn.getContentLength();
-
-            if (buffer == null) buffer = new byte[65535];
-
-            while ((current = readStr.read(buffer)) != -1) {
-                overall += current;
-                fos.write(buffer, 0, current);
-                monitor.updateProgress(overall, length);
+        IOException lastException = null;
+        for (int attempt = 1; attempt <= MAX_DOWNLOAD_ATTEMPTS; attempt++) {
+            try {
+                downloadFileMonitoredOnce(urlInput, outputFile, buffer, monitor);
+                return;
+            } catch (IOException e) {
+                lastException = e;
+                logRetry("monitored file", urlInput, attempt, e);
+                if (attempt < MAX_DOWNLOAD_ATTEMPTS) sleepQuietly(RETRY_BACKOFF_MS * attempt);
             }
+        }
+        throw new IOException("Unable to download from " + urlInput
+                + " after " + MAX_DOWNLOAD_ATTEMPTS + " attempts", lastException);
+    }
+
+    private static void downloadFileMonitoredOnce(String urlInput, File outputFile, byte[] buffer,
+                                                  Tools.DownloaderFeedback monitor) throws IOException {
+        HttpURLConnection conn = openConnection(new URL(urlInput));
+        try {
+            int responseCode = conn.getResponseCode();
+            if (!isSuccessful(responseCode)) {
+                throw new IOException("Server returned HTTP " + responseCode
+                        + " (" + conn.getResponseMessage() + ") for " + urlInput);
+            }
+            int length = conn.getContentLength();
+            // Reset the reported progress so that a retry does not double-count already
+            // downloaded bytes in the feedback counters.
+            monitor.updateProgress(0, length);
+            try (InputStream readStr = conn.getInputStream();
+                 FileOutputStream fos = new FileOutputStream(outputFile)) {
+                int current;
+                int overall = 0;
+                while ((current = readStr.read(buffer)) != -1) {
+                    overall += current;
+                    fos.write(buffer, 0, current);
+                    monitor.updateProgress(overall, length);
+                }
+            }
+        } finally {
             conn.disconnect();
-        } catch (IOException e) {
-            throw new IOException("Unable to download from " + urlInput, e);
         }
     }
 
@@ -167,14 +204,75 @@ public class DownloadUtils {
      * @throws IOException if an I/O error occurs.
      */
     public static long getContentLength(String url) throws IOException {
-        HttpURLConnection urlConnection = (HttpURLConnection) new URL(url).openConnection();
-        urlConnection.setRequestMethod("HEAD");
-        urlConnection.setDoInput(false);
-        urlConnection.setDoOutput(false);
-        urlConnection.connect();
-        int responseCode = urlConnection.getResponseCode();
-        if(responseCode >= 200 && responseCode <= 299) return urlConnection.getContentLength();
-        return -1;
+        IOException lastException = null;
+        for (int attempt = 1; attempt <= MAX_DOWNLOAD_ATTEMPTS; attempt++) {
+            try {
+                return getContentLengthOnce(url);
+            } catch (IOException e) {
+                lastException = e;
+                logRetry("content length", url, attempt, e);
+                if (attempt < MAX_DOWNLOAD_ATTEMPTS) sleepQuietly(RETRY_BACKOFF_MS * attempt);
+            }
+        }
+        throw new IOException("Unable to get content length from " + url
+                + " after " + MAX_DOWNLOAD_ATTEMPTS + " attempts", lastException);
+    }
+
+    private static long getContentLengthOnce(String url) throws IOException {
+        HttpURLConnection urlConnection = openConnection(new URL(url));
+        try {
+            urlConnection.setRequestMethod("HEAD");
+            urlConnection.setDoOutput(false);
+            urlConnection.connect();
+            int responseCode = urlConnection.getResponseCode();
+            if (isSuccessful(responseCode)) return urlConnection.getContentLength();
+            Log.w("DownloadUtils", "HEAD " + url + " returned HTTP " + responseCode);
+            return -1;
+        } finally {
+            urlConnection.disconnect();
+        }
+    }
+
+    /**
+     * Open an HTTP(S) connection with the launcher's User-Agent, generous timeouts and
+     * automatic redirect following. The connection is not connected yet.
+     */
+    private static HttpURLConnection openConnection(URL url) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestProperty("User-Agent", USER_AGENT);
+        // Ask for an uncompressed body so that getContentLength()/progress math stays accurate.
+        conn.setRequestProperty("Accept-Encoding", "identity");
+        conn.setConnectTimeout(TIME_OUT);
+        conn.setReadTimeout(TIME_OUT);
+        conn.setInstanceFollowRedirects(true);
+        conn.setDoInput(true);
+        return conn;
+    }
+
+    private static boolean isSuccessful(int responseCode) {
+        return responseCode >= 200 && responseCode <= 299;
+    }
+
+    private static void logRetry(String what, String url, int attempt, IOException e) {
+        Log.w("DownloadUtils", "Download attempt " + attempt + "/" + MAX_DOWNLOAD_ATTEMPTS
+                + " failed for " + what + " " + url + ": " + e.getMessage(), e);
+    }
+
+    private static void sleepQuietly(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private static void closeQuietly(Closeable closeable) {
+        if (closeable == null) return;
+        try {
+            closeable.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public interface ParseCallback<T> {
@@ -192,4 +290,3 @@ public class DownloadUtils {
         }
     }
 }
-

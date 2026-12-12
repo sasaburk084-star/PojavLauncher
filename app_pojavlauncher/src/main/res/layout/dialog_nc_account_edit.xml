@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Нативный редактор пароля/сервера аккаунта (диалог). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/nc_edit_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="#FF5EEAD4"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/nc_edit_password"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:hint="@string/nc_password_hint"
+        android:importantForAutofill="no"
+        android:inputType="textVisiblePassword"
+        android:textColor="#FFE6F1EF"
+        android:textColorHint="#FF5D726F" />
+
+    <EditText
+        android:id="@+id/nc_edit_server"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:hint="@string/nc_server_hint"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:textColor="#FFE6F1EF"
+        android:textColorHint="#FF5D726F" />
+</LinearLayout>

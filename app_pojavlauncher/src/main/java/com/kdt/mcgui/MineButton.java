@@ -23,6 +23,9 @@ public class MineButton extends androidx.appcompat.widget.AppCompatButton {
 		setTypeface(ResourcesCompat.getFont(getContext(), R.font.noto_sans_bold));
 		setBackground(ResourcesCompat.getDrawable(getResources(), R.drawable.mine_button_background, null));
 		setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimensionPixelSize(R.dimen._13ssp));
+		// NewClient: dark ink on the cyan/violet gradient, never uppercase.
+		setTextColor(ResourcesCompat.getColor(getResources(), R.color.nc_on_accent, null));
+		setAllCaps(false);
 	}
 
 }

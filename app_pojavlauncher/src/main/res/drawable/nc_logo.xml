@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NewClient brand mark: cyan hexagonal shield with a violet bolt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="@color/nc_cyan"
+        android:pathData="M24,2 L42,12.5 L42,35.5 L24,46 L6,35.5 L6,12.5 Z" />
+    <path
+        android:fillColor="@color/nc_bg_deep"
+        android:pathData="M24,8 L37,15.6 L37,32.4 L24,40 L11,32.4 L11,15.6 Z" />
+    <path
+        android:fillColor="@color/nc_violet"
+        android:pathData="M26.5,13 L16,28 L22.5,28 L21.5,35 L32,20 L25.5,20 Z" />
+</vector>

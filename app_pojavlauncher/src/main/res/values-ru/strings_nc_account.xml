@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- NewClient: Telegram-аккаунт и форс-обновление (ru) -->
+    <string name="nc_brand">NewClient</string>
+    <string name="nc_link_title">Подключение Telegram-аккаунта</string>
+    <string name="nc_link_desc">Нажмите «Открыть Telegram» и подтвердите вход. Как только сервер подтвердит аккаунт, лаунчер сохранит его и покажет все ваши ники.</string>
+    <string name="nc_link_code_label">КОД ПОДКЛЮЧЕНИЯ</string>
+    <string name="nc_link_status_wait">Получаю код…</string>
+    <string name="nc_open_telegram">Открыть Telegram</string>
+    <string name="nc_cancel">Отмена</string>
+    <string name="nc_close">Закрыть</string>
+    <string name="nc_link_manual_hint">Если Telegram не открылся, отправьте боту /start login_КОД вручную.</string>
+
+    <string name="nc_accounts_title">Аккаунты NewClient</string>
+    <string name="nc_accounts_not_linked">Telegram-аккаунт не подключён</string>
+    <string name="nc_connect_account">Подключить аккаунт</string>
+    <string name="nc_unlink">Отвязать</string>
+    <string name="nc_refresh">Обновить</string>
+    <string name="nc_edit_in_telegram">Редактор аккаунтов в Telegram</string>
+    <string name="nc_password">Пароль</string>
+    <string name="nc_password_hint">Новый пароль</string>
+    <string name="nc_server_hint">Сервер (необязательно)</string>
+    <string name="nc_accounts_separation_note">Это аккаунты NewClient (Telegram). Аккаунт Minecraft (Microsoft или оффлайн) выбирается отдельно, кнопкой аккаунта на главном экране.</string>
+    <string name="nc_account_button">Аккаунт NewClient</string>
+    <string name="nc_account_button_linked">Ники и пароли</string>
+
+    <string name="nc_update_title">Требуется обновление</string>
+    <string name="nc_update_button">Обновить</string>
+    <string name="nc_update_forced_note">Обновление обязательно — продолжить без него нельзя.</string>
+    <string name="nc_update_failed">Не удалось проверить обновления</string>
+</resources>

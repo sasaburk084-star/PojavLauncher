@@ -1,15 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  NewClient Launcher - colour palette.
+  Dark base + cyan/teal primary + violet secondary.
+
+  IMPORTANT: legacy resource names (minebutton_color, background_app, ...) are
+  intentionally KEPT and re-pointed to the new palette, so every existing
+  Java/layout reference keeps compiling while the whole app is re-skinned.
+-->
 <resources>
-    <color name="control_button_color">#4CC4C4C4</color>
-    <color name="control_button_pressed_color">#4D000000</color>
 
-    <color name="minebutton_color">#57CC33</color>
-    <color name="background_app">#181818</color>
-    <color name="divider">@color/background_overlay</color>
-    <color name="background_overlay">#464646</color>
-    <color name="background_status_bar">#242424</color>
-    <color name="background_bottom_bar">#232323</color>
+    <!-- ============ NewClient core palette ============ -->
+    <color name="nc_bg">#0A0E17</color>          <!-- app background -->
+    <color name="nc_bg_deep">#070A11</color>     <!-- status bar / top bar -->
+    <color name="nc_surface">#121A28</color>     <!-- cards -->
+    <color name="nc_surface_alt">#182233</color> <!-- chips / inputs -->
+    <color name="nc_surface_high">#1E2A40</color><!-- pressed / elevated -->
+    <color name="nc_stroke">#24314A</color>      <!-- 1dp outlines -->
+    <color name="nc_cyan">#23E0D0</color>        <!-- primary accent -->
+    <color name="nc_cyan_dark">#0FB9AE</color>
+    <color name="nc_violet">#7C5CFF</color>      <!-- secondary accent -->
+    <color name="nc_violet_dark">#5A3FE0</color>
+    <color name="nc_text">#EAF2FF</color>
+    <color name="nc_text_dim">#94A5C2</color>
+    <color name="nc_text_faint">#63748F</color>
+    <color name="nc_on_accent">#06121A</color>   <!-- text on cyan/violet -->
+    <color name="nc_danger">#FF5C7A</color>
+    <color name="nc_success">#3EE08A</color>
+    <color name="nc_scrim">#99070A11</color>
 
-    <color name="primary_text">#FFFFFF</color>
-    <color name="secondary_text">#B2B2B2</color>
+    <!-- ============ Legacy mapping (do not rename) ============ -->
+    <color name="control_button_color">#5523E0D0</color>
+    <color name="control_button_pressed_color">#8800B4A8</color>
+    <color name="minebutton_color">@color/nc_cyan</color>
+    <color name="background_app">@color/nc_bg</color>
+    <color name="divider">@color/nc_stroke</color>
+    <color name="background_overlay">@color/nc_surface_high</color>
+    <color name="background_status_bar">@color/nc_bg_deep</color>
+    <color name="background_bottom_bar">@color/nc_surface</color>
+    <color name="primary_text">@color/nc_text</color>
+    <color name="secondary_text">@color/nc_text_dim</color>
+
 </resources>

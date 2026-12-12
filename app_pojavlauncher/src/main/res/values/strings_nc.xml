@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NewClient Launcher - string additions (English default).
+  Merge these <string> entries into res/values/strings.xml.
+  Do NOT touch app_name / app_short_name / newdl_*.
+-->
+<resources>
+    <!-- Branding / shell -->
+    <string name="nc_tagline">Minecraft • Fabric 1.21.4</string>
+    <string name="nc_section_menu">Menu</string>
+    <string name="nc_back">Back</string>
+    <string name="nc_edit_profile">Edit profile</string>
+    <string name="nc_profile_title">Profile</string>
+    <string name="nc_version_locked">locked</string>
+    <string name="nc_card_java">Java</string>
+    <string name="nc_card_graphics">Graphics</string>
+    <string name="nc_card_controls">Controls &amp; files</string>
+
+    <!-- Account chip -->
+    <string name="nc_account_none">No account</string>
+    <string name="nc_account_tap">Tap to switch</string>
+
+    <!-- Main menu cards -->
+    <string name="nc_menu_account">Account</string>
+    <string name="nc_menu_account_sub">Sign in &amp; accounts</string>
+    <string name="nc_menu_controls">Controls</string>
+    <string name="nc_menu_controls_sub">Layout &amp; buttons</string>
+    <string name="nc_menu_settings">Settings</string>
+    <string name="nc_menu_settings_sub">Java, graphics, RAM</string>
+    <string name="nc_menu_updates">Updates</string>
+    <string name="nc_menu_updates_sub">Check for updates</string>
+    <string name="nc_menu_telegram">Telegram</string>
+    <string name="nc_menu_telegram_sub">Chat &amp; support</string>
+    <string name="nc_menu_files">Files</string>
+    <string name="nc_menu_files_sub">Game folder</string>
+</resources>

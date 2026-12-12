@@ -3,6 +3,7 @@
     <!-- App name part -->
     <string name="app_name">NewClient Launcher</string>
     <string name="app_short_name">NewClient</string>
+    <string name="launcher_short_name">NC Launcher</string>
     <!-- Action bar part -->
     <!-- Languages list part -->
     <!-- Login strings -->
@@ -333,7 +334,7 @@
     <string name="newdl_starting">Чтение метаданных игры…</string>
     <string name="newdl_downloading_metadata">Загрузка метаданных игры (%s)</string>
     <string name="newdl_downloading_game_files">Загрузка файлов игры… (%d/%d, %.2f МБ/с)</string>
-    <string name="newdl_downloading_game_files_size">Загрузка файлов игры… (%.2f/%.2f МБ, %.2f МБ/с)</string>
+    <string name="newdl_downloading_game_files_size">Загрузка: %1$d%% · %2$.1f / %3$.1f МБ · осталось %4$.1f МБ · %5$.1f МБ/с</string>
     <string name="cropper_title">Выбрать часть изображения</string>
     <string name="cropper_lock_vertical">⬄</string>
     <string name="cropper_lock_horizontal">⇳</string>

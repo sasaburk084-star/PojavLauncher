@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Пути, доступные FileProvider'у для передачи APK-обновления установщику.
+  Файл кладётся в getExternalFilesDir("update") → external-files-path.
+-->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-files-path name="nc_update" path="update/" />
+    <cache-path name="nc_cache" path="." />
+    <files-path name="nc_files" path="." />
+</paths>

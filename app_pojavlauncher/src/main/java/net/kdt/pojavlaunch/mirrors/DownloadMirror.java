@@ -9,7 +9,6 @@ import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.MalformedURLException;
 
@@ -26,8 +25,8 @@ public class DownloadMirror {
     };
 
     /**
-     * Download a file with the current mirror. If the file is missing on the mirror,
-     * fall back to the official source.
+     * Download a file with the current mirror. If the download fails on the mirror for any
+     * reason (missing file, HTTP error, timeout, ...), fall back to the official source.
      * @param downloadClass Class of the download. Can either be DOWNLOAD_CLASS_LIBRARIES,
      *                      DOWNLOAD_CLASS_METADATA or DOWNLOAD_CLASS_ASSETS
      * @param urlInput The original (Mojang) URL for the download
@@ -37,32 +36,35 @@ public class DownloadMirror {
      */
     public static void downloadFileMirrored(int downloadClass, String urlInput, File outputFile,
                                             @Nullable byte[] buffer, Tools.DownloaderFeedback monitor) throws IOException {
+        String mirrorUrl = getMirrorMapping(downloadClass, urlInput);
         try {
-            DownloadUtils.downloadFileMonitored(getMirrorMapping(downloadClass, urlInput),
-                    outputFile, buffer, monitor);
+            DownloadUtils.downloadFileMonitored(mirrorUrl, outputFile, buffer, monitor);
             return;
-        }catch (FileNotFoundException e) {
-            Log.w("DownloadMirror", "Cannot find the file on the mirror", e);
+        }catch (IOException e) {
+            // Already downloading from the official source, nothing to fall back to.
+            if(mirrorUrl.equals(urlInput)) throw e;
+            Log.w("DownloadMirror", "Cannot download the file from the mirror", e);
             Log.i("DownloadMirror", "Falling back to default source");
         }
         DownloadUtils.downloadFileMonitored(urlInput, outputFile, buffer, monitor);
     }
 
     /**
-     * Download a file with the current mirror. If the file is missing on the mirror,
-     * fall back to the official source.
+     * Download a file with the current mirror. If the download fails on the mirror for any
+     * reason (missing file, HTTP error, timeout, ...), fall back to the official source.
      * @param downloadClass Class of the download. Can either be DOWNLOAD_CLASS_LIBRARIES,
      *                      DOWNLOAD_CLASS_METADATA or DOWNLOAD_CLASS_ASSETS
      * @param urlInput The original (Mojang) URL for the download
      * @param outputFile The output file for the download
      */
     public static void downloadFileMirrored(int downloadClass, String urlInput, File outputFile) throws IOException {
+        String mirrorUrl = getMirrorMapping(downloadClass, urlInput);
         try {
-            DownloadUtils.downloadFile(getMirrorMapping(downloadClass, urlInput),
-                    outputFile);
+            DownloadUtils.downloadFile(mirrorUrl, outputFile);
             return;
-        }catch (FileNotFoundException e) {
-            Log.w("DownloadMirror", "Cannot find the file on the mirror", e);
+        }catch (IOException e) {
+            if(mirrorUrl.equals(urlInput)) throw e;
+            Log.w("DownloadMirror", "Cannot download the file from the mirror", e);
             Log.i("DownloadMirror", "Falling back to default source");
         }
         DownloadUtils.downloadFile(urlInput, outputFile);
@@ -70,21 +72,25 @@ public class DownloadMirror {
 
     /**
      * Get the content length of a file on the current mirror. If the file is missing on the mirror,
-     * or the mirror does not give out the length, request the length from the original source
+     * the mirror does not give out the length, or the request fails, request the length from the
+     * original source.
      * @param downloadClass Class of the download. Can either be DOWNLOAD_CLASS_LIBRARIES,
      *                      DOWNLOAD_CLASS_METADATA or DOWNLOAD_CLASS_ASSETS
      * @param urlInput The original (Mojang) URL for the download
      * @return the length of the file denoted by the URL in bytes, or -1 if not available
      */
     public static long getContentLengthMirrored(int downloadClass, String urlInput) throws IOException {
-        long length = DownloadUtils.getContentLength(getMirrorMapping(downloadClass, urlInput));
-        if(length < 1) {
+        String mirrorUrl = getMirrorMapping(downloadClass, urlInput);
+        try {
+            long length = DownloadUtils.getContentLength(mirrorUrl);
+            if(length >= 1) return length;
             Log.w("DownloadMirror", "Unable to get content length from mirror");
-            Log.i("DownloadMirror", "Falling back to default source");
-            return DownloadUtils.getContentLength(urlInput);
-        }else {
-            return length;
+        }catch (IOException e) {
+            Log.w("DownloadMirror", "Failed to get content length from mirror", e);
         }
+        if(mirrorUrl.equals(urlInput)) return -1;
+        Log.i("DownloadMirror", "Falling back to default source");
+        return DownloadUtils.getContentLength(urlInput);
     }
 
     /**
@@ -99,7 +105,7 @@ public class DownloadMirror {
         String resultString = null;
         try {
             resultString = DownloadUtils.downloadString(getMirrorMapping(downloadClass,urlInput));
-        }catch (FileNotFoundException e) {
+        }catch (IOException e) {
             Log.w("DownloadMirror", "Failed to download string from mirror", e);
         }
         if(Tools.isValidString(resultString)) {

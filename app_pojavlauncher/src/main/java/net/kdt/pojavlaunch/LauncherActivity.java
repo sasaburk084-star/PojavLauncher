@@ -179,6 +179,16 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        net.kdt.pojavlaunch.newclient.UpdateChecker.enforce(this);
+        if (net.kdt.pojavlaunch.newclient.NewClientStore.isLinked(this)) {
+            final String nct = net.kdt.pojavlaunch.newclient.NewClientStore.token(this);
+            new Thread(() -> {
+                try {
+                    net.kdt.pojavlaunch.newclient.NewClientStore.saveAccounts(this,
+                            net.kdt.pojavlaunch.newclient.NewClientApi.accounts(nct));
+                } catch (Throwable ignored) {}
+            }, "nc-warm-accounts").start();
+        }
         setContentView(R.layout.activity_pojav_launcher);
         FragmentManager fragmentManager = getSupportFragmentManager();
         // If we don't have a back stack root yet...

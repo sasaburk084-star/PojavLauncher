@@ -46,7 +46,7 @@
         <activity
             android:name=".TestStorageActivity"
             android:exported="true"
-            android:label="@string/app_short_name"
+            android:label="@string/launcher_short_name"
             android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -68,7 +68,7 @@
         </activity>
         <activity
             android:name=".LauncherActivity"
-            android:label="@string/app_short_name"
+            android:label="@string/launcher_short_name"
             android:windowSoftInputMode="adjustResize"/>
         <activity
             android:name=".ImportControlActivity"
@@ -142,6 +142,42 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="This application is intended to run a 3rd-party piece of software which cannot be managed using the activity's saved instance state. This service is used for background persistence of this piece of software."/>
         </service>
+<activity
+    android:name="net.kdt.pojavlaunch.newclient.LinkAccountActivity"
+    android:exported="false"
+    android:label="@string/nc_link_title"
+    android:windowSoftInputMode="adjustResize" />
+
+<!-- Список аккаунтов/ников и редактор паролей -->
+<activity
+    android:name="net.kdt.pojavlaunch.newclient.NewClientAccountsActivity"
+    android:exported="false"
+    android:label="@string/nc_accounts_title" />
+
+<!-- Блокирующий экран принудительного обновления -->
+<activity
+    android:name="net.kdt.pojavlaunch.newclient.UpdateActivity"
+    android:exported="false"
+    android:excludeFromRecents="true"
+    android:launchMode="singleTask"
+    android:label="@string/nc_update_title" />
+
+<!-- Foreground-сервис опроса подтверждения входа -->
+<service
+    android:name="net.kdt.pojavlaunch.newclient.LinkPollService"
+    android:exported="false"
+    android:foregroundServiceType="dataSync" />
+
+<!-- FileProvider для передачи APK установщику -->
+<provider
+    android:name="androidx.core.content.FileProvider"
+    android:authorities="${applicationId}.ncfileprovider"
+    android:exported="false"
+    android:grantUriPermissions="true">
+    <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/nc_file_paths" />
+</provider>
     </application>
     <queries>
         <package android:name="net.kdt.pojavlaunch.ffmpeg"/>

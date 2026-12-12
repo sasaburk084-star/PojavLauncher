@@ -43,6 +43,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * NewClient Launcher - profile editor.
+ *
+ * Kept functionality: icon, name, Java runtime, JVM args, renderer, control
+ * map, game dir. The version is LOCKED (Fabric 1.21.4) and there is no Delete
+ * button because NewClient ships a single fixed profile ("Назад" replaces it).
+ */
 public class ProfileEditorFragment extends Fragment implements CropperUtils.CropperListener{
     public static final String TAG = "ProfileEditorFragment";
     public static final String DELETED_PROFILE = "deleted_profile";
@@ -50,7 +57,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
     private String mProfileKey;
     private MinecraftProfile mTempProfile = null;
     private String mValueToConsume = "";
-    private Button mSaveButton, mDeleteButton, mControlSelectButton, mGameDirButton, mVersionSelectButton;
+    private Button mSaveButton, mBackButton, mControlSelectButton, mGameDirButton, mVersionSelectButton;
     private Spinner mDefaultRuntime, mDefaultRenderer;
     private EditText mDefaultName, mDefaultJvmArgument;
     private TextView mDefaultPath, mDefaultVersion, mDefaultControl;
@@ -96,17 +103,8 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
             Tools.backToMainMenu(requireActivity());
         });
 
-        mDeleteButton.setOnClickListener(v -> {
-            if(LauncherProfiles.mainProfileJson.profiles.size() > 1){
-                ProfileIconCache.dropIcon(mProfileKey);
-                LauncherProfiles.mainProfileJson.profiles.remove(mProfileKey);
-                LauncherProfiles.write();
-                ExtraCore.setValue(ExtraConstants.REFRESH_VERSION_SPINNER, DELETED_PROFILE);
-            }
-
-            Tools.removeCurrentFragment(requireActivity());
-        });
-
+        // NewClient: single fixed profile -> "Назад" discards changes, no delete.
+        mBackButton.setOnClickListener(v -> Tools.backToMainMenu(requireActivity()));
 
         View.OnClickListener gameDirListener = getGameDirListener();
         mGameDirButton.setOnClickListener(gameDirListener);
@@ -118,13 +116,15 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
 
         // Setup the expendable list behavior
         View.OnClickListener versionSelectListener = getVersionSelectListener();
-        mVersionSelectButton.setOnClickListener(versionSelectListener);
+        if (mVersionSelectButton != null) {
+            mVersionSelectButton.setOnClickListener(versionSelectListener);
+        }
         mDefaultVersion.setOnClickListener(versionSelectListener);
 
         /* NewClient: версия зафиксирована (Fabric 1.21.4), меняем только настройки. */
         mDefaultVersion.setClickable(false);
         mDefaultVersion.setEnabled(false);
-        mVersionSelectButton.setVisibility(View.GONE);
+        if (mVersionSelectButton != null) mVersionSelectButton.setVisibility(View.GONE);
 
         // Set up the icon change click listener
         mProfileIcon.setOnClickListener(v -> CropperUtils.startCropper(mCropperLauncher));
@@ -235,7 +235,7 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         mDefaultJvmArgument = view.findViewById(R.id.vprof_editor_jre_args);
 
         mSaveButton = view.findViewById(R.id.vprof_editor_save_button);
-        mDeleteButton = view.findViewById(R.id.vprof_editor_delete_button);
+        mBackButton = view.findViewById(R.id.vprof_editor_back_button);
         mControlSelectButton = view.findViewById(R.id.vprof_editor_ctrl_button);
         mVersionSelectButton = view.findViewById(R.id.vprof_editor_version_button);
         mGameDirButton = view.findViewById(R.id.vprof_editor_path_button);

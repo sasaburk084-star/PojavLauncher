@@ -24,6 +24,10 @@ import java.io.IOException;
 /** Class getting the version list, and that's all really */
 public class AsyncVersionList {
 
+    /** Alternate location for the version manifest, used if the configured repository fails. */
+    private static final String FALLBACK_VERSION_MANIFEST_URL =
+            "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json";
+
     public void getVersionList(@Nullable VersionDoneListener listener, boolean secondPass){
         sExecutorService.execute(() -> {
             File versionFile = new File(Tools.DIR_DATA + "/version_list.json");
@@ -59,11 +63,23 @@ public class AsyncVersionList {
 
     @SuppressWarnings("SameParameterValue")
     private JMinecraftVersionList downloadVersionList(String mirror){
-        JMinecraftVersionList list = null;
+        JMinecraftVersionList list = tryDownloadVersionList(mirror);
+        if(list == null && !FALLBACK_VERSION_MANIFEST_URL.equals(mirror)) {
+            Log.w("AsyncVersionList", "Primary version list download failed, retrying with fallback URL");
+            list = tryDownloadVersionList(FALLBACK_VERSION_MANIFEST_URL);
+        }
+        return list;
+    }
+
+    private JMinecraftVersionList tryDownloadVersionList(String url){
         try{
-            Log.i("ExtVL", "Syncing to external: " + mirror);
-            String jsonString = downloadString(mirror);
-            list = Tools.GLOBAL_GSON.fromJson(jsonString, JMinecraftVersionList.class);
+            Log.i("ExtVL", "Syncing to external: " + url);
+            String jsonString = downloadString(url);
+            JMinecraftVersionList list = Tools.GLOBAL_GSON.fromJson(jsonString, JMinecraftVersionList.class);
+            if(list == null || list.versions == null || list.versions.length == 0) {
+                Log.w("ExtVL", "Version list from " + url + " is empty or malformed");
+                return null;
+            }
             Log.i("ExtVL","Downloaded the version list, len=" + list.versions.length);
 
             // Then save the version list
@@ -72,12 +88,11 @@ public class AsyncVersionList {
             fos.write(jsonString.getBytes());
             fos.close();
 
-
-
-        }catch (IOException e){
-            Log.e("AsyncVersionList", e.toString());
+            return list;
+        }catch (IOException | JsonSyntaxException | JsonIOException e){
+            Log.e("AsyncVersionList", "Failed to download version list from " + url + " : " + e);
         }
-        return list;
+        return null;
     }
 
     /** Basic listener, acting as a callback */

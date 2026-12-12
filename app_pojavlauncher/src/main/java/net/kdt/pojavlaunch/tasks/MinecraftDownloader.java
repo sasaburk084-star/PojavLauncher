@@ -144,9 +144,10 @@ public class MinecraftDownloader {
 
     private void reportProgressFileCounter(double speed) {
         long dlFileCounter = mProcessedFileCounter.get();
-        int progress = (int)((dlFileCounter * 100L) / mTotalFileCount);
+        // Guard against division by zero if no task was ever scheduled.
+        int progress = mTotalFileCount > 0 ? (int)((dlFileCounter * 100L) / mTotalFileCount) : 0;
         ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress,
-                R.string.newdl_downloading_game_files, dlFileCounter,
+                R.string.newdl_downloading_game_files, progress, dlFileCounter,
                 mTotalFileCount, speed);
     }
 
@@ -154,9 +155,12 @@ public class MinecraftDownloader {
         long dlFileSize = mProcessedSizeCounter.get();
         double dlSizeMegabytes = (double) dlFileSize / ONE_MEGABYTE;
         double dlTotalMegabytes = (double) mTotalSize / ONE_MEGABYTE;
-        int progress = (int)((dlFileSize * 100L) / mTotalSize);
+        double dlRemainingMegabytes = Math.max(0d, dlTotalMegabytes - dlSizeMegabytes);
+        // Guard against division by zero when the total size could not be determined.
+        int progress = mTotalSize > 0 ? (int)((dlFileSize * 100L) / mTotalSize) : 0;
         ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress,
-                R.string.newdl_downloading_game_files_size, dlSizeMegabytes, dlTotalMegabytes, speed);
+                R.string.newdl_downloading_game_files_size, progress, dlSizeMegabytes,
+                dlTotalMegabytes, dlRemainingMegabytes, speed);
     }
 
     private File createGameJsonPath(String versionId) {
@@ -291,14 +295,23 @@ public class MinecraftDownloader {
         mTotalFileCount++;
         // Only attempt to check size if we still use the size counter and didn't switch to file counter.
         if(size <= 0 && !mUseFileCounter) {
-            size = DownloadMirror.getContentLengthMirrored(downloadClass, url);
+            try {
+                size = DownloadMirror.getContentLengthMirrored(downloadClass, url);
+            } catch (IOException e) {
+                // A failing HEAD request must not abort scheduling of the whole version.
+                // Fall back to the file counter instead.
+                Log.w("MinecraftDownloader", "Failed to get content length of " + targetFile.getName(), e);
+                size = -1;
+            }
         }
-        if(size < 0) {
+        if(size <= 0) {
             // If we were unable to get the content length ourselves, we automatically fall back
             // to tracking the progress using the file counter.
             size = 0;
-            mUseFileCounter = true;
-            Log.i("MinecraftDownloader", "Failed to determine size of "+targetFile.getName()+", switching to file counter");
+            if(!mUseFileCounter) {
+                mUseFileCounter = true;
+                Log.i("MinecraftDownloader", "Failed to determine size of "+targetFile.getName()+", switching to file counter");
+            }
         }else {
             mTotalSize += size;
         }
