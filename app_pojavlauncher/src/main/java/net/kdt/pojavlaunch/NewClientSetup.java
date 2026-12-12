@@ -35,6 +35,15 @@ public final class NewClientSetup {
             Log.e("NewClientSetup", "Failed to install NewClient assets", e);
         }
         try {
+            /* Одноразово возвращаем старую раскладку, если установлен UI-вариант.
+               Пользовательскую раскладку (другой SHA-1) не трогаем. */
+            java.io.File ctrl = new java.io.File(Tools.CTRLDEF_FILE);
+            if (ctrl.isFile() && Tools.compareSHA1(ctrl, "ccc694a9cb5fe27b076c73456d8ad17dccb825bc")) {
+                Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH,
+                        "default.json", true);
+            }
+        } catch (Exception ignored) { /* раскладка уже своя */ }
+        try {
             String cur = LauncherPreferences.DEFAULT_PREF.getString(
                     LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
             if (cur == null || cur.isEmpty()) {
