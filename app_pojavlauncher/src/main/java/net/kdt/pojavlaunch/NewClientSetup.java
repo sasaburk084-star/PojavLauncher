@@ -11,7 +11,7 @@ import java.io.IOException;
 public final class NewClientSetup {
     public static final String PROFILE_KEY = "b6f2b1a8-7c1e-4f3a-9d2e-5a4c8e7f1b20";
     public static final String FABRIC_VERSION_ID = "fabric-loader-0.20.1-1.21.4";
-    public static final String LAUNCHER_URL = "https://newclient-api.gggazsell.workers.dev/app/launcher";
+    public static final String LAUNCHER_URL = "https://newclient-api.gggazsell.workers.dev/app/update";
     public static final String TELEGRAM_URL = "https://t.me/NEWERCLIENTI_BOT";
 
     private NewClientSetup() {}
