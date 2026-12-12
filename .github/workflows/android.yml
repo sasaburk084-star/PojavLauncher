@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    permissions:
+      contents: write
     env:
       CURSEFORGE_API_KEY: DUMMY
     steps:
@@ -59,14 +61,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Build Debug APK
+      - name: Build Release APK
         run: |
-          gradle :app_pojavlauncher:assembleDebug --no-daemon
-          cp app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk out/NewClientLauncher-debug.apk
-          sha256sum out/NewClientLauncher-debug.apk | tee out/NewClientLauncher-debug.sha256
+          gradle :app_pojavlauncher:assembleRelease --no-daemon
+          cp app_pojavlauncher/build/outputs/apk/release/app_pojavlauncher-release.apk out/NewClientLauncher.apk
+          sha256sum out/NewClientLauncher.apk | tee out/NewClientLauncher.sha256
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: NewClientLauncher-debug
-          path: out/NewClientLauncher-debug.*
+          name: NewClientLauncher
+          path: out/NewClientLauncher.*
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: launcher-latest
+          name: NewClient Launcher
+          files: out/NewClientLauncher.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

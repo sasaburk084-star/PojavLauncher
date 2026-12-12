@@ -1,9 +1,11 @@
 {
   "profiles": {
-    "(Default)": {
-      "name": "(Default)",
-      "lastVersionId": "1.7.10"
+    "b6f2b1a8-7c1e-4f3a-9d2e-5a4c8e7f1b20": {
+      "name": "NewClient",
+      "type": "custom",
+      "lastVersionId": "fabric-loader-0.20.1-1.21.4",
+      "javaArgs": "-Xmx2048m -XX:+UseG1GC"
     }
   },
-  "selectedProfile": "(Default)"
+  "selectedProfile": "b6f2b1a8-7c1e-4f3a-9d2e-5a4c8e7f1b20"
 }

@@ -121,6 +121,11 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         mVersionSelectButton.setOnClickListener(versionSelectListener);
         mDefaultVersion.setOnClickListener(versionSelectListener);
 
+        /* NewClient: версия зафиксирована (Fabric 1.21.4), меняем только настройки. */
+        mDefaultVersion.setClickable(false);
+        mDefaultVersion.setEnabled(false);
+        mVersionSelectButton.setVisibility(View.GONE);
+
         // Set up the icon change click listener
         mProfileIcon.setOnClickListener(v -> CropperUtils.startCropper(mCropperLauncher));
 

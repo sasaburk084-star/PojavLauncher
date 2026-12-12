@@ -17,6 +17,7 @@ import androidx.fragment.app.Fragment;
 import com.kdt.mcgui.mcVersionSpinner;
 
 import net.kdt.pojavlaunch.CustomControlsActivity;
+import net.kdt.pojavlaunch.NewClientSetup;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
@@ -50,8 +51,13 @@ public class MainMenuFragment extends Fragment {
         Button mPlayButton = view.findViewById(R.id.play_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
 
-        mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
-        mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.discord_invite)));
+        /* NewClient: один профиль, без выбора других версий. */
+        mVersionSpinner.setClickable(false);
+        mVersionSpinner.setEnabled(false);
+        mInstallJarButton.setVisibility(View.GONE);
+
+        mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), NewClientSetup.LAUNCHER_URL));
+        mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), NewClientSetup.TELEGRAM_URL));
         mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
         mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
         mInstallJarButton.setOnLongClickListener(v->{

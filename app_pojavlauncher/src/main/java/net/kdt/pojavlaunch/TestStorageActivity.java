@@ -65,6 +65,7 @@ public class TestStorageActivity extends Activity {
         LauncherPreferences.loadPreferences(this);
         AsyncAssetManager.unpackComponents(this);
         AsyncAssetManager.unpackSingleFiles(this);
+        NewClientSetup.install(this);
 
         Intent intent =  new Intent(this, LauncherActivity.class);
         startActivity(intent);
