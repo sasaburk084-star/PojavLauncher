@@ -6,6 +6,9 @@
 -->
 <resources>
 
+    <!-- Base style required by NC.* dotted styles -->
+    <style name="NC" />
+
     <!-- ================= Theme ================= -->
     <style name="AppTheme" parent="@style/Theme.AppCompat.NoActionBar">
         <item name="windowNoTitle">true</item>
