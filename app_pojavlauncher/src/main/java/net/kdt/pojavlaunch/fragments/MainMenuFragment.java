@@ -84,14 +84,7 @@ public class MainMenuFragment extends Fragment {
         // ---- Secondary actions (kept, low key) ----
         View shareLogs = view.findViewById(R.id.share_logs_button);
         if (shareLogs != null) shareLogs.setOnClickListener(v -> shareLog(requireContext()));
-        View installJar = view.findViewById(R.id.install_jar_button);
-        if (installJar != null) {
-            installJar.setOnClickListener(v -> runInstallerWithConfirmation(false));
-            installJar.setOnLongClickListener(v -> {
-                runInstallerWithConfirmation(true);
-                return true;
-            });
-        }
+        /* Запуск произвольного .jar удалён: в сборке доступен только клиент NewClient. */
 
         View profileButton = view.findViewById(R.id.nc_profile_button);
         if (profileButton != null) profileButton.setOnClickListener(v -> Tools.swapFragment(
