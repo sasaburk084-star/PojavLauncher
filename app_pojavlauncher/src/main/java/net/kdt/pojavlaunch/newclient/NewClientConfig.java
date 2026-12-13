@@ -16,9 +16,9 @@ package net.kdt.pojavlaunch.newclient;
 public final class NewClientConfig {
 
     /** Хост API NewClient. */
-    public static final String BASE = "https://newclient-api.gggazsell.workers.dev";
+    public static final String BASE = "https://nc-relay.vercel.app";
     /** Единственный хост, с которого лаунчер что-либо скачивает. */
-    public static final String HOST = "newclient-api.gggazsell.workers.dev";
+    public static final String HOST = "nc-relay.vercel.app";
     /** Telegram-бот без @. Ссылка: https://t.me/<BOT>?start=login_CODE */
     public static final String BOT = "NEWERCLIENTI_BOT";
     /** Мини-приложение (редактор аккаунтов) — открывается web_app кнопкой в боте. */
@@ -32,9 +32,9 @@ public final class NewClientConfig {
      * Публикуемое на воркере значение должно быть НЕ МЕНЬШЕ этого,
      * иначе лаунчер предложит пользователю обновление.
      */
-    public static final String VERSION_NAME = "1.0.1";
+    public static final String VERSION_NAME = "1.0.2";
     /** major*10000 + minor*100 + patch. Должно совпадать с VERSION_NAME. */
-    public static final int VERSION_CODE = 10001;
+    public static final int VERSION_CODE = 10002;
 
     /**
      * Версия КЛИЕНТСКОЙ сборки (Minecraft-бандла: Fabric-версия + моды

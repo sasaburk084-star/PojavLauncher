@@ -15,7 +15,7 @@ public final class NewClientSetup {
     /** Базовая версия Minecraft, на которой стоит клиент. */
     public static final String BASE_VERSION_ID = "1.21.4";
     public static final String FABRIC_VERSION_ID = "fabric-loader-0.20.1-" + BASE_VERSION_ID;
-    public static final String LAUNCHER_URL = "https://newclient-api.gggazsell.workers.dev/app/update";
+    public static final String LAUNCHER_URL = "https://nc-relay.vercel.app/app/update";
     public static final String TELEGRAM_URL = "https://t.me/NEWERCLIENTI_BOT";
 
     private NewClientSetup() {}

@@ -63,7 +63,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="newclient-api.gggazsell.workers.dev" android:pathPrefix="/app/launcher" />
+                <data android:scheme="https" android:host="nc-relay.vercel.app" android:pathPrefix="/app/launcher" />
             </intent-filter>
         </activity>
         <activity
