@@ -207,7 +207,9 @@ public class NcFlowService extends Service {
                     mBot = r.optString("bot", "");
                     mTtl = Math.max(60, r.optInt("expires_in", 600));
                 } else {
-                    NewClientApi.me(NewClientStore.token(this));
+                    JSONObject me = NewClientApi.me(NewClientStore.token(this));
+                    JSONObject k = me.optJSONObject("key");
+                    if (k != null) NewClientStore.setActiveKey(this, k.optString("key", ""));
                 }
                 log(TerminalBus.Level.OK, "Подключение успешно");
                 return;

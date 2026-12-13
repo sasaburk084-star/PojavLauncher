@@ -47,6 +47,16 @@ public final class NewClientStore {
                 NewClientSecureStore.encrypt(token == null ? "" : token)).apply();
     }
 
+    /** Активный ключ-тариф пользователя (чтобы клиент входил без ручного ввода ключа). */
+    public static String activeKey(Context c) {
+        return NewClientSecureStore.decrypt(prefs(c).getString("active_key_enc", ""));
+    }
+
+    public static void setActiveKey(Context c, String key) {
+        prefs(c).edit().putString("active_key_enc",
+                NewClientSecureStore.encrypt(key == null ? "" : key)).apply();
+    }
+
     public static long userId(Context c) {
         return prefs(c).getLong("user_id", 0L);
     }

@@ -102,11 +102,11 @@ import java.util.Map;
 public final class Tools {
     public  static final float BYTE_TO_MB = 1024 * 1024;
     public static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
-    public static String APP_NAME = "PojavLauncher";
+    public static String APP_NAME = "NC Launcher";
 
     public static final Gson GLOBAL_GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    public static final String URL_HOME = "https://pojavlauncherteam.github.io";
+    public static final String URL_HOME = "https://t.me/NEWERCLIENTI_BOT";
     public static String NATIVE_LIB_DIR;
     public static String DIR_DATA; //Initialized later to get context
     public static File DIR_CACHE;
@@ -371,6 +371,8 @@ public final class Tools {
         if(args == null || !args.contains("-Dnewclient.launcher")) {
             args = (args == null ? "" : args + " ") + "-Dnewclient.launcher=1";
         }
+        /* NewClient: переносим список аккаунтов и токен в игровую папку перед запуском. */
+        try { net.kdt.pojavlaunch.newclient.GameAccountBridge.write(activity); } catch (Throwable ignored) {}
         FFmpegPlugin.discover(activity);
         JREUtils.launchJavaVM(activity, runtime, gamedir, javaArgList, args);
         // If we returned, this means that the JVM exit dialog has been shown and we don't need to be active anymore.
