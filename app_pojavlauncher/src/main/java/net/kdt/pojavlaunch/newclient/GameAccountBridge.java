@@ -66,10 +66,12 @@ public final class GameAccountBridge {
         }
     }
 
-    /** Прокидываем активный ключ-тариф в license.json, чтобы мод вошёл без ручного ввода ключа. */
+    /** Прокидываем токен входа (и ключ для старых сборок) в license.json:
+     *  мод входит по токену лаунчера, ключи пользователю не нужны. */
     private static void writeLicense(Context ctx, File dir) {
         String key = NewClientStore.activeKey(ctx);
-        if (key == null || key.isEmpty()) return;
+        String token = NewClientStore.token(ctx);
+        if ((key == null || key.isEmpty()) && (token == null || token.isEmpty())) return;
         try {
             File f = new File(dir, "license.json");
             org.json.JSONObject o = new org.json.JSONObject();
@@ -83,7 +85,10 @@ public final class GameAccountBridge {
                     o = new org.json.JSONObject(new String(buf, StandardCharsets.UTF_8));
                 } catch (Throwable ignored) { /* перезапишем */ }
             }
-            o.put("key", key);
+            if (key != null && !key.isEmpty()) o.put("key", key);
+            else o.remove("key");
+            if (token != null && !token.isEmpty()) o.put("token", token);
+            else o.remove("token");
             writeFile(f, o.toString());
         } catch (Throwable t) {
             Log.w("NewClientBridge", "license.json", t);

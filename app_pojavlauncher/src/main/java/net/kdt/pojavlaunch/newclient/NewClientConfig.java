@@ -32,9 +32,9 @@ public final class NewClientConfig {
      * Публикуемое на воркере значение должно быть НЕ МЕНЬШЕ этого,
      * иначе лаунчер предложит пользователю обновление.
      */
-    public static final String VERSION_NAME = "1.0.2";
+    public static final String VERSION_NAME = "1.0.3";
     /** major*10000 + minor*100 + patch. Должно совпадать с VERSION_NAME. */
-    public static final int VERSION_CODE = 10002;
+    public static final int VERSION_CODE = 10003;
 
     /**
      * Версия КЛИЕНТСКОЙ сборки (Minecraft-бандла: Fabric-версия + моды

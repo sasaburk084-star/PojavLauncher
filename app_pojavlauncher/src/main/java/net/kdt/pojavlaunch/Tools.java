@@ -371,6 +371,15 @@ public final class Tools {
         if(args == null || !args.contains("-Dnewclient.launcher")) {
             args = (args == null ? "" : args + " ") + "-Dnewclient.launcher=1";
         }
+        /* NewClient: токен входа из лаунчера — мод авторизуется без ключей. */
+        try {
+            String ncToken = net.kdt.pojavlaunch.newclient.NewClientStore.token(activity);
+            if (ncToken != null && !ncToken.isEmpty()
+                    && !ncToken.contains(" ") && !ncToken.contains("\n")
+                    && (args == null || !args.contains("-Dnewclient.launcher.token"))) {
+                args = (args == null ? "" : args + " ") + "-Dnewclient.launcher.token=" + ncToken;
+            }
+        } catch (Throwable ignored) { /* вход по ключу остаётся запасным */ }
         /* NewClient: переносим список аккаунтов и токен в игровую папку перед запуском. */
         try { net.kdt.pojavlaunch.newclient.GameAccountBridge.write(activity); } catch (Throwable ignored) {}
         FFmpegPlugin.discover(activity);
