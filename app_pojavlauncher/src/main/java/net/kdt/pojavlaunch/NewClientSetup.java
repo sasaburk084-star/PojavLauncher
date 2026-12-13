@@ -55,6 +55,17 @@ public final class NewClientSetup {
             }
         } catch (Exception ignored) { /* раскладка уже своя */ }
         try {
+            /* Одноразово чиним «резаные» настройки графики, если они были нашими
+               (уменьшенная дальность/симуляция). Пользовательские не трогаем. */
+            java.io.File opt = new java.io.File(new java.io.File(Tools.DIR_GAME_NEW), "options.txt");
+            if (opt.isFile()) {
+                String oc = Tools.read(opt.getAbsolutePath());
+                if (oc != null && oc.contains("entityDistanceScaling:0.5")) {
+                    Tools.copyAssetFile(ctx, "options.txt", Tools.DIR_GAME_NEW, "options.txt", true);
+                }
+            }
+        } catch (Exception ignored) { /* настройки уже свои */ }
+        try {
             String cur = LauncherPreferences.DEFAULT_PREF.getString(
                     LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
             if (cur == null || cur.isEmpty()) {
