@@ -60,6 +60,15 @@
         android:summary="@string/preference_force_english_description"
         />
 
+    <ListPreference
+        android:key="nc_game_language"
+        android:title="@string/nc_game_language_title"
+        android:summary="@string/nc_game_language_summary"
+        android:entries="@array/nc_game_language_entries"
+        android:entryValues="@array/nc_game_language_values"
+        android:defaultValue="ru_RU"
+        />
+
     <Preference
         android:title="@string/preference_ask_for_notification_title"
         android:summary="@string/preference_ask_for_notification_description"

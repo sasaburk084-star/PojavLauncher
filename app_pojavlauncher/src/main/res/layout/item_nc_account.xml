@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Строка списка аккаунтов: ник, сервер/пароль, статус, кнопка «Пароль». -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    android:background="#FF111820"
+    android:layout_marginBottom="@dimen/_8sdp"
+    android:background="@drawable/nc_row"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="14dp">
+    android:padding="@dimen/_12sdp">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -19,30 +20,37 @@
             android:id="@+id/nc_item_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFE6F1EF"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/noto_sans_bold"
+            android:textColor="@color/nc_text"
+            android:textSize="@dimen/_15ssp"
+            tools:text="Steve" />
 
         <TextView
             android:id="@+id/nc_item_meta"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="#FF93A6A3"
-            android:textSize="12sp" />
+            android:layout_marginTop="@dimen/_2sdp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/nc_text_dim"
+            android:textSize="@dimen/_11ssp"
+            tools:text="mc.newclient.gg  ·  пароль задан" />
 
         <TextView
             android:id="@+id/nc_item_state"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="#FF93A6A3"
-            android:textSize="12sp" />
+            android:layout_marginTop="@dimen/_2sdp"
+            android:textColor="@color/nc_text_faint"
+            android:textSize="@dimen/_11ssp"
+            tools:text="онлайн" />
     </LinearLayout>
 
     <Button
         android:id="@+id/nc_item_edit"
+        style="@style/NC.GhostButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/_10sdp"
         android:text="@string/nc_password" />
 </LinearLayout>

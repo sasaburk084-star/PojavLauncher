@@ -1,106 +1,109 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Экран «Подключить аккаунт» NewClient.
-  Самостоятельный layout: использует только стандартные view и цвета-hex,
-  поэтому не зависит от ресурсов темы PojavLauncher.
+  Экран «Подключить аккаунт» NewClient (стиль NewClient).
+  Самостоятельный layout: использует только стандартные view и ресурсы NC.
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF0B0F14"
+    android:background="@drawable/nc_bg_gradient"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="22dp">
+        android:padding="@dimen/_22sdp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/noto_sans_bold"
             android:text="@string/nc_brand"
-            android:textColor="#FF5EEAD4"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:textColor="@color/nc_cyan"
+            android:textSize="@dimen/_20ssp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:fontFamily="@font/noto_sans_bold"
             android:text="@string/nc_link_title"
-            android:textColor="#FFE6F1EF"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:textColor="@color/nc_text"
+            android:textSize="@dimen/_24ssp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/_8sdp"
             android:text="@string/nc_link_desc"
-            android:textColor="#FF93A6A3"
-            android:textSize="14sp" />
+            android:textColor="@color/nc_text_dim"
+            android:textSize="@dimen/_14ssp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:background="#FF111820"
+            android:layout_marginTop="@dimen/_22sdp"
+            android:background="@drawable/nc_panel"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="@dimen/_18sdp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.12"
                 android:text="@string/nc_link_code_label"
-                android:textColor="#FF5D726F"
-                android:textSize="11sp" />
+                android:textColor="@color/nc_text_faint"
+                android:textSize="@dimen/_11ssp" />
 
             <TextView
                 android:id="@+id/nc_link_code"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/_12sdp"
                 android:fontFamily="monospace"
                 android:gravity="center"
                 android:letterSpacing="0.12"
                 android:text="---- ----"
-                android:textColor="#FF5EEAD4"
-                android:textSize="30sp" />
+                android:textColor="@color/nc_cyan"
+                android:textSize="@dimen/_30ssp" />
 
             <TextView
                 android:id="@+id/nc_link_status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="@dimen/_10sdp"
                 android:gravity="center"
                 android:text="@string/nc_link_status_wait"
-                android:textColor="#FF93A6A3"
-                android:textSize="13sp" />
+                android:textColor="@color/nc_text_dim"
+                android:textSize="@dimen/_13ssp" />
         </LinearLayout>
 
         <Button
             android:id="@+id/nc_link_open"
+            style="@style/NC.PrimaryButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="@dimen/_22sdp"
             android:enabled="false"
             android:text="@string/nc_open_telegram" />
 
         <Button
             android:id="@+id/nc_link_cancel"
+            style="@style/NC.GhostButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/_8sdp"
             android:text="@string/nc_cancel" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="@dimen/_18sdp"
             android:text="@string/nc_link_manual_hint"
-            android:textColor="#FF5D726F"
-            android:textSize="12sp" />
+            android:textColor="@color/nc_text_faint"
+            android:textSize="@dimen/_12ssp"
+            tools:ignore="MissingDefaultResource" />
     </LinearLayout>
 </ScrollView>

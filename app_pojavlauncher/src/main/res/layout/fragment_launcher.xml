@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  NewClient Launcher - main menu.
-  Unique card-grid shell: brand header, account chip, 6 feature cards,
-  2 secondary actions, big play button. No Pojav news/Discord/wiki,
-  no version spinner.
+  NewClient Launcher - main menu (own design, no Pojav shell).
+  Clean brand-free content (the top bar lives in activity_pojav_launcher):
+  a NewClient account manager rendered straight in the launcher, a compact
+  "more" row, and a bottom bar with Logout next to the big Play button.
 -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -19,7 +19,7 @@
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:scrollbars="none"
-        app:layout_constraintBottom_toTopOf="@id/play_button"
+        app:layout_constraintBottom_toTopOf="@id/nc_bottom_bar"
         app:layout_constraintTop_toTopOf="parent">
 
         <LinearLayout
@@ -31,345 +31,207 @@
             android:paddingEnd="@dimen/_18sdp"
             android:paddingBottom="@dimen/_10sdp">
 
-            <!-- ================= Brand header ================= -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="@dimen/_42sdp"
-                    android:layout_height="@dimen/_42sdp"
-                    android:contentDescription="@string/app_short_name"
-                    android:src="@drawable/nc_logo" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/_12sdp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/noto_sans_bold"
-                        android:text="@string/app_name"
-                        android:textColor="@color/nc_text"
-                        android:textSize="@dimen/_22ssp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nc_tagline"
-                        android:textColor="@color/nc_cyan"
-                        android:textSize="@dimen/_11ssp" />
-                </LinearLayout>
-
-                <ImageButton
-                    android:id="@+id/edit_profile_button"
-                    android:layout_width="@dimen/_40sdp"
-                    android:layout_height="@dimen/_40sdp"
-                    android:background="@drawable/nc_chip"
-                    android:contentDescription="@string/nc_edit_profile"
-                    android:padding="@dimen/_10sdp"
-                    android:src="@drawable/nc_icon_edit" />
-            </LinearLayout>
-
-            <!-- ================= Account / user chip ================= -->
-            <LinearLayout
-                android:id="@+id/account_chip"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_16sdp"
-                android:background="@drawable/nc_chip"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="@dimen/_10sdp">
-
-                <ImageView
-                    android:id="@+id/account_avatar"
-                    android:layout_width="@dimen/_36sdp"
-                    android:layout_height="@dimen/_36sdp"
-                    android:background="@drawable/nc_avatar"
-                    android:contentDescription="@string/nc_menu_account"
-                    android:padding="@dimen/_7sdp"
-                    android:src="@drawable/nc_icon_account" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/_12sdp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/account_name"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/noto_sans_bold"
-                        android:text="@string/nc_account_none"
-                        android:textColor="@color/nc_text"
-                        android:textSize="@dimen/_14ssp" />
-
-                    <TextView
-                        android:id="@+id/account_status"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nc_account_tap"
-                        android:textColor="@color/nc_text_dim"
-                        android:textSize="@dimen/_11ssp" />
-                </LinearLayout>
-
-                <ImageView
-                    android:layout_width="@dimen/_20sdp"
-                    android:layout_height="@dimen/_20sdp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/nc_icon_chevron" />
-            </LinearLayout>
-
-            <!-- ================= Menu label ================= -->
+            <!-- ================= NewClient account manager ================= -->
             <TextView
                 style="@style/NC.SectionLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_20sdp"
-                android:text="@string/nc_section_menu" />
+                android:text="@string/nc_home_accounts_title" />
 
-            <!-- Row 1 : Аккаунт | Управление -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
-                android:orientation="horizontal">
+                android:layout_marginTop="@dimen/_10sdp"
+                android:background="@drawable/nc_panel"
+                android:orientation="vertical"
+                android:padding="@dimen/_14sdp">
 
+                <!-- Linked user header -->
                 <LinearLayout
-                    android:id="@+id/account_button"
-                    style="@style/NC.Card"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/_12sdp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="@dimen/_26sdp"
-                        android:layout_height="@dimen/_26sdp"
-                        android:contentDescription="@null"
+                        android:layout_width="@dimen/_38sdp"
+                        android:layout_height="@dimen/_38sdp"
+                        android:background="@drawable/nc_avatar"
+                        android:contentDescription="@string/nc_home_accounts_title"
+                        android:padding="@dimen/_8sdp"
                         android:src="@drawable/nc_icon_account" />
 
-                    <TextView
-                        android:id="@+id/nc_account_card_title"
-                        style="@style/NC.CardTitle"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/nc_menu_account" />
+                        android:layout_marginStart="@dimen/_12sdp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/nc_account_card_sub"
-                        style="@style/NC.CardSubtitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nc_menu_account_sub" />
+                        <TextView
+                            android:id="@+id/nc_home_user"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/noto_sans_bold"
+                            android:maxLines="1"
+                            android:text="@string/nc_home_not_linked"
+                            android:textColor="@color/nc_text"
+                            android:textSize="@dimen/_15ssp" />
+
+                        <TextView
+                            android:id="@+id/nc_home_status"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_2sdp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/nc_home_status_linked"
+                            android:textColor="@color/nc_text_dim"
+                            android:textSize="@dimen/_11ssp" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/nc_home_refresh"
+                        android:layout_width="@dimen/_40sdp"
+                        android:layout_height="@dimen/_40sdp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/nc_refresh"
+                        android:padding="@dimen/_9sdp"
+                        android:src="@drawable/nc_icon_refresh" />
                 </LinearLayout>
 
+                <!-- Account rows are added here at runtime -->
                 <LinearLayout
-                    android:id="@+id/controls_button"
-                    style="@style/NC.Card"
-                    android:layout_width="0dp"
+                    android:id="@+id/nc_home_accounts_list"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_marginTop="@dimen/_14sdp"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/nc_home_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_12sdp"
+                    android:text="@string/nc_home_accounts_empty"
+                    android:textColor="@color/nc_text_dim"
+                    android:textSize="@dimen/_12ssp"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <!-- Add / link account -->
+                <LinearLayout
+                    android:id="@+id/nc_home_add_account"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_6sdp"
+                    android:background="@drawable/nc_row"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/_12sdp">
 
                     <ImageView
-                        android:layout_width="@dimen/_26sdp"
-                        android:layout_height="@dimen/_26sdp"
+                        android:layout_width="@dimen/_20sdp"
+                        android:layout_height="@dimen/_20sdp"
                         android:contentDescription="@null"
-                        android:src="@drawable/nc_icon_controls" />
+                        android:src="@drawable/nc_icon_plus" />
 
                     <TextView
-                        style="@style/NC.CardTitle"
-                        android:layout_width="wrap_content"
+                        android:id="@+id/nc_home_add_label"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/nc_menu_controls" />
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/noto_sans_bold"
+                        android:text="@string/nc_home_add_account"
+                        android:textColor="@color/nc_text"
+                        android:textSize="@dimen/_13ssp" />
 
-                    <TextView
-                        style="@style/NC.CardSubtitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nc_menu_controls_sub" />
+                    <ImageView
+                        android:layout_width="@dimen/_20sdp"
+                        android:layout_height="@dimen/_20sdp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/nc_icon_chevron" />
                 </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:text="@string/nc_home_add_hint"
+                    android:textColor="@color/nc_text_faint"
+                    android:textSize="@dimen/_11ssp" />
             </LinearLayout>
 
-            <!-- Row 2 : Настройки | Обновления -->
+            <!-- ================= More actions ================= -->
+            <TextView
+                style="@style/NC.SectionLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_22sdp"
+                android:text="@string/nc_quick_actions" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:id="@+id/settings_card_button"
-                    style="@style/NC.Card"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/_12sdp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="@dimen/_26sdp"
-                        android:layout_height="@dimen/_26sdp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/nc_icon_settings" />
-
-                    <TextView
-                        style="@style/NC.CardTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nc_menu_settings" />
-
-                    <TextView
-                        style="@style/NC.CardSubtitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nc_menu_settings_sub" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/updates_button"
-                    style="@style/NC.Card"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="@dimen/_26sdp"
-                        android:layout_height="@dimen/_26sdp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/nc_icon_updates" />
-
-                    <TextView
-                        style="@style/NC.CardTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nc_menu_updates" />
-
-                    <TextView
-                        style="@style/NC.CardSubtitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nc_menu_updates_sub" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Row 3 : Telegram | Файлы -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:id="@+id/telegram_button"
-                    style="@style/NC.Card"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/_12sdp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="@dimen/_26sdp"
-                        android:layout_height="@dimen/_26sdp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/nc_icon_telegram" />
-
-                    <TextView
-                        style="@style/NC.CardTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nc_menu_telegram" />
-
-                    <TextView
-                        style="@style/NC.CardSubtitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nc_menu_telegram_sub" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/files_button"
-                    style="@style/NC.Card"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="@dimen/_26sdp"
-                        android:layout_height="@dimen/_26sdp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/nc_icon_files" />
-
-                    <TextView
-                        style="@style/NC.CardTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nc_menu_files" />
-
-                    <TextView
-                        style="@style/NC.CardSubtitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nc_menu_files_sub" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- ================= Secondary actions ================= -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_16sdp"
+                android:layout_marginTop="@dimen/_10sdp"
                 android:orientation="horizontal">
 
                 <Button
                     android:id="@+id/share_logs_button"
                     style="@style/NC.GhostButton"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/_12sdp"
-                    android:layout_weight="1"
                     android:text="@string/main_share_logs" />
-
-                <Button
-                    android:id="@+id/install_jar_button"
-                    style="@style/NC.GhostButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/main_install_jar_file" />
             </LinearLayout>
+
+            <Button
+                android:id="@+id/nc_profile_button"
+                style="@style/NC.GhostButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:text="@string/nc_profile_button" />
 
         </LinearLayout>
     </ScrollView>
 
-    <!-- ================= Play button ================= -->
-    <com.kdt.mcgui.MineButton
-        android:id="@+id/play_button"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_60sdp"
+    <!-- ================= Bottom bar: Logout + Play ================= -->
+    <LinearLayout
+        android:id="@+id/nc_bottom_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/_18sdp"
         android:layout_marginEnd="@dimen/_18sdp"
         android:layout_marginBottom="@dimen/_16sdp"
-        android:text="@string/main_play"
-        android:textAllCaps="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent">
+
+        <Button
+            android:id="@+id/nc_logout_button"
+            style="@style/NC.GhostButton"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_56sdp"
+            android:drawableStart="@drawable/nc_icon_logout"
+            android:drawablePadding="@dimen/_8sdp"
+            android:maxLines="1"
+            android:text="@string/nc_logout"
+            android:textColor="@color/nc_danger" />
+
+        <com.kdt.mcgui.MineButton
+            android:id="@+id/play_button"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/_60sdp"
+            android:layout_marginStart="@dimen/_12sdp"
+            android:layout_weight="1"
+            android:text="@string/main_play"
+            android:textAllCaps="false" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

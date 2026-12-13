@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NewClient: список языков игры (значение пишется в options.txt -> lang). -->
+<resources>
+    <string-array name="nc_game_language_entries">
+        <item>Русский</item>
+        <item>English</item>
+        <item>Українська</item>
+        <item>Deutsch</item>
+        <item>Français</item>
+        <item>Español</item>
+        <item>Italiano</item>
+        <item>Polski</item>
+        <item>Português</item>
+        <item>Türkçe</item>
+        <item>中文（简体）</item>
+        <item>日本語</item>
+        <item>한국어</item>
+        <item>Nederlands</item>
+        <item>Čeština</item>
+    </string-array>
+
+    <string-array name="nc_game_language_values" translatable="false">
+        <item>ru_RU</item>
+        <item>en_US</item>
+        <item>uk_UA</item>
+        <item>de_DE</item>
+        <item>fr_FR</item>
+        <item>es_ES</item>
+        <item>it_IT</item>
+        <item>pl_PL</item>
+        <item>pt_PT</item>
+        <item>tr_TR</item>
+        <item>zh_CN</item>
+        <item>ja_JP</item>
+        <item>ko_KR</item>
+        <item>nl_NL</item>
+        <item>cs_CZ</item>
+    </string-array>
+</resources>

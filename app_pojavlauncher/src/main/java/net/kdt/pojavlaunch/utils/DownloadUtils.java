@@ -110,16 +110,20 @@ public class DownloadUtils {
             }
             int length = conn.getContentLength();
             // Reset the reported progress so that a retry does not double-count already
-            // downloaded bytes in the feedback counters.
-            monitor.updateProgress(0, length);
+            // downloaded bytes in the feedback counters. Only reset when we know the size,
+            // so unknown-length downloads don't report a bogus max.
+            if (length > 0) monitor.updateProgress(0, length);
             try (InputStream readStr = conn.getInputStream();
                  FileOutputStream fos = new FileOutputStream(outputFile)) {
                 int current;
                 int overall = 0;
                 while ((current = readStr.read(buffer)) != -1) {
                     overall += current;
+                    // Clamp to the declared size: a wrong/inflated Content-Length must not
+                    // push the progress percentage above 100%.
+                    int reported = (length > 0) ? Math.min(overall, length) : overall;
                     fos.write(buffer, 0, current);
-                    monitor.updateProgress(overall, length);
+                    monitor.updateProgress(reported, length);
                 }
             }
         } finally {

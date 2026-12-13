@@ -28,4 +28,54 @@
     <string name="nc_update_button">Обновить</string>
     <string name="nc_update_forced_note">Обновление обязательно — продолжить без него нельзя.</string>
     <string name="nc_update_failed">Не удалось проверить обновления</string>
+
+    <!-- NewClient: обновление клиентской сборки (Minecraft-бандла) -->
+    <string name="nc_client_update_title">Требуется обновление клиента</string>
+    <string name="nc_client_update_button">Обновить клиент</string>
+    <string name="nc_client_update_version">Версия %1$s · у вас %2$s</string>
+    <string name="nc_client_update_forced_note">Обновление клиента обязательно — продолжить без него нельзя.</string>
+    <string name="nc_client_update_downloading">Загрузка клиента…</string>
+    <string name="nc_client_update_progress">Загрузка клиента… %1$d%%</string>
+    <string name="nc_client_update_done">Готово. Перезапускаю лаунчер…</string>
+    <string name="nc_client_update_error">Ошибка загрузки: %1$s</string>
+
+    <!-- NewClient: только единый клиент -->
+    <string name="nc_only_client_download">В этой сборке можно скачивать только клиент NewClient. Версии и отдельные моды недоступны.</string>
+
+    <!-- NewClient: язык игры -->
+    <string name="nc_game_language_title">Язык игры</string>
+    <string name="nc_game_language_summary">Язык, который применяется к Minecraft при запуске (пишется в options.txt).</string>
+    <!-- NewClient: главный экран (менеджер аккаунтов + язык) -->
+    <string name="nc_home_accounts_title">Аккаунт NewClient</string>
+    <string name="nc_home_add_account">Добавить аккаунт</string>
+    <string name="nc_home_add_hint">Новые ники создаются в боте, затем появляются здесь.</string>
+    <string name="nc_home_accounts_empty">Пока нет ников. Запустите клиент NewClient на нужном нике — он появится здесь.</string>
+    <string name="nc_home_not_linked">Telegram-аккаунт не подключён</string>
+    <string name="nc_home_status_linked">Ники и пароли синхронизированы из Telegram</string>
+    <string name="nc_home_syncing">Синхронизирую список…</string>
+    <string name="nc_home_synced">Обновлено %1$s</string>
+    <string name="nc_home_sync_failed">Не удалось обновить список</string>
+    <string name="nc_home_tap_switch">Нажмите, чтобы использовать</string>
+    <string name="nc_home_active">активный</string>
+    <string name="nc_language">Язык</string>
+    <string name="nc_language_title">Язык лаунчера и Minecraft</string>
+    <string name="nc_language_system">Как в системе</string>
+    <string name="nc_logout">Выйти из аккаунта</string>
+    <string name="nc_logout_confirm_title">Выйти из NewClient-аккаунта?</string>
+    <string name="nc_logout_confirm_msg">Лаунчер перестанет синхронизировать ники и скрипты. Minecraft-аккаунт (Microsoft или оффлайн) останется на месте. Войти можно будет снова.</string>
+    <string name="nc_logout_done">Вы вышли из NewClient-аккаунта</string>
+    <string name="nc_delete_account_title">Удалить ник «%1$s»?</string>
+    <string name="nc_delete_account_msg">Ник скроется из списка лаунчера. В самом Telegram-аккаунте он не удаляется.</string>
+    <string name="nc_delete">Удалить</string>
+    <string name="nc_account_deleted">Ник скрыт из списка</string>
+    <string name="nc_quick_actions">Ещё</string>
+    <string name="nc_open_telegram_editor">Редактор в Telegram</string>
+    <string name="nc_active_account">Активный:</string>
+    <string name="nc_server_none">сервер не выбран</string>
+    <string name="nc_password_set">пароль задан</string>
+    <string name="nc_password_unset">пароль не задан</string>
+    <string name="nc_state_script">скрипт</string>
+    <string name="nc_state_online">онлайн</string>
+    <string name="nc_state_offline">оффлайн</string>
+    <string name="nc_profile_button">Настройки профиля</string>
 </resources>

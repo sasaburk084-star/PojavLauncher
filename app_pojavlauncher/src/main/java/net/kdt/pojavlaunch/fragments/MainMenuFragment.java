@@ -1,52 +1,58 @@
 package net.kdt.pojavlaunch.fragments;
 
-import static net.kdt.pojavlaunch.Tools.openPath;
 import static net.kdt.pojavlaunch.Tools.shareLog;
 
+import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
-import net.kdt.pojavlaunch.CustomControlsActivity;
-import net.kdt.pojavlaunch.LauncherActivity;
-import net.kdt.pojavlaunch.NewClientSetup;
-import net.kdt.pojavlaunch.newclient.LinkAccountActivity;
-import net.kdt.pojavlaunch.newclient.NewClientAccountsActivity;
-import net.kdt.pojavlaunch.newclient.NewClientStore;
-import net.kdt.pojavlaunch.PojavProfile;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
-import net.kdt.pojavlaunch.prefs.LauncherPreferences;
-import net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment;
+import net.kdt.pojavlaunch.newclient.LinkAccountActivity;
+import net.kdt.pojavlaunch.newclient.NewClientAccountsActivity;
+import net.kdt.pojavlaunch.newclient.NewClientApi;
+import net.kdt.pojavlaunch.newclient.NewClientConfig;
+import net.kdt.pojavlaunch.newclient.NewClientStore;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
-import net.kdt.pojavlaunch.value.MinecraftAccount;
-import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
-import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
-import java.io.File;
+import java.util.List;
 
 /**
  * NewClient Launcher - main menu.
  *
- * Card-grid shell (branding + account chip + 6 feature cards + play button).
- * The Pojav news/wiki/Discord buttons and the version spinner are gone; the
- * fixed NewClient (Fabric 1.21.4) profile is edited through the header pencil.
+ * <p>Own design: a NewClient account manager rendered directly on the main
+ * screen (switch / add / delete, data from {@link NewClientStore}), a compact
+ * "more" row and a bottom bar with Logout next to the big Play button.</p>
+ *
+ * <p>The Pojav card grid, news/Discord/wiki buttons and version spinner are
+ * gone. The Minecraft account is selected in the activity top bar.</p>
  */
 public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
 
-    /* One profile only: never let the user pick another version. */
-    private MinecraftAccount mAccount;
+    private TextView mUserView;
+    private TextView mStatusView;
+    private ImageButton mRefreshButton;
+    private LinearLayout mAccountsList;
+    private TextView mEmptyView;
+    private TextView mAddLabel;
+    private Button mLogoutButton;
 
     public MainMenuFragment() {
         super(R.layout.fragment_launcher);
@@ -54,134 +60,206 @@ public class MainMenuFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        // Top-right pencil -> fixed NewClient profile editor.
-        ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
-        // Account area.
-        View mAccountChip = view.findViewById(R.id.account_chip);
-        View mAccountButton = view.findViewById(R.id.account_button);
-        TextView mAccountName = view.findViewById(R.id.account_name);
-        TextView mAccountStatus = view.findViewById(R.id.account_status);
-        // Feature cards.
-        View mControlsButton = view.findViewById(R.id.controls_button);
-        View mSettingsButton = view.findViewById(R.id.settings_card_button);
-        View mUpdatesButton = view.findViewById(R.id.updates_button);
-        View mTelegramButton = view.findViewById(R.id.telegram_button);
-        View mFilesButton = view.findViewById(R.id.files_button);
-        // Secondary + play.
-        View mShareLogsButton = view.findViewById(R.id.share_logs_button);
-        View mInstallJarButton = view.findViewById(R.id.install_jar_button);
-        View mPlayButton = view.findViewById(R.id.play_button);
+        mUserView = view.findViewById(R.id.nc_home_user);
+        mStatusView = view.findViewById(R.id.nc_home_status);
+        mRefreshButton = view.findViewById(R.id.nc_home_refresh);
+        mAccountsList = view.findViewById(R.id.nc_home_accounts_list);
+        mEmptyView = view.findViewById(R.id.nc_home_empty);
+        mAddLabel = view.findViewById(R.id.nc_home_add_label);
+        mLogoutButton = view.findViewById(R.id.nc_logout_button);
 
-        this.mAccountNameView = mAccountName;
-        this.mAccountStatusView = mAccountStatus;
+        // ---- Add / link account ----
+        View addAccount = view.findViewById(R.id.nc_home_add_account);
+        if (addAccount != null) addAccount.setOnClickListener(v -> onAddAccount());
+        if (mRefreshButton != null) mRefreshButton.setOnClickListener(v -> syncAccounts(true));
 
-        // ---- Account: both the chip and the card open the login flow ----
-        View.OnClickListener accountListener =
-                v -> ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true);
-        /* Верхний чип — аккаунт Minecraft (Microsoft/оффлайн). */
-        mAccountChip.setOnClickListener(accountListener);
-        /* Карточка «Аккаунт» — аккаунт NewClient (Telegram). */
-        mAccountButton.setOnClickListener(v -> {
-            Class<?> target = NewClientStore.isLinked(requireContext())
-                    ? NewClientAccountsActivity.class : LinkAccountActivity.class;
-            startActivity(new Intent(requireContext(), target));
-        });
+        // ---- Logout of the NewClient (Telegram) account ----
+        if (mLogoutButton != null) mLogoutButton.setOnClickListener(v -> confirmLogout());
 
-        // ---- Controls ----
-        mControlsButton.setOnClickListener(v -> startActivity(
-                new Intent(requireContext(), CustomControlsActivity.class)));
-        mControlsButton.setOnLongClickListener(v -> {
-            Tools.swapFragment(requireActivity(), GamepadMapperFragment.class,
-                    GamepadMapperFragment.TAG, null);
-            return true;
-        });
-
-        // ---- Settings ----
-        mSettingsButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(),
-                LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG, null));
-
-        // ---- Updates / Telegram ----
-        mUpdatesButton.setOnClickListener(v ->
-                Tools.openURL(requireActivity(), NewClientSetup.LAUNCHER_URL));
-        mTelegramButton.setOnClickListener(v ->
-                Tools.openURL(requireActivity(), NewClientSetup.TELEGRAM_URL));
-
-        // ---- Files ----
-        mFilesButton.setOnClickListener(v -> {
-            Tools.switchDemo(Tools.isDemoProfile(v.getContext())); // avoid switching accounts being able to access
-            if (Tools.isDemoProfile(v.getContext())) {
-                Toast.makeText(v.getContext(), R.string.toast_not_available_demo, Toast.LENGTH_LONG).show();
-                return;
-            }
-            openPath(v.getContext(), getCurrentProfileDirectory(), false);
-        });
-
-        // ---- Secondary actions ----
-        mShareLogsButton.setOnClickListener(v -> shareLog(requireContext()));
-        mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
-        mInstallJarButton.setOnLongClickListener(v -> {
-            runInstallerWithConfirmation(true);
-            return true;
-        });
-
-        // ---- Profile editor / play ----
-        mEditProfileButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(),
-                ProfileEditorFragment.class, ProfileEditorFragment.TAG, null));
-        mPlayButton.setOnClickListener(v ->
+        // ---- Play ----
+        View playButton = view.findViewById(R.id.play_button);
+        if (playButton != null) playButton.setOnClickListener(v ->
                 ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
 
-        refreshAccount();
-        refreshNcAccount();
-    }
-
-    private TextView mAccountNameView;
-    private TextView mAccountStatusView;
-
-    /** Reflect the currently selected Minecraft account in the user chip. */
-    private void refreshAccount() {
-        if (mAccountNameView == null || mAccountStatusView == null || !isAdded()) return;
-        mAccount = PojavProfile.getCurrentProfileContent(requireContext(), null);
-        if (mAccount != null && mAccount.username != null) {
-            mAccountNameView.setText(mAccount.username);
-            mAccountStatusView.setText(R.string.nc_account_tap);
-        } else {
-            mAccountNameView.setText(R.string.nc_account_none);
-            mAccountStatusView.setText(R.string.main_add_account);
+        // ---- Secondary actions (kept, low key) ----
+        View shareLogs = view.findViewById(R.id.share_logs_button);
+        if (shareLogs != null) shareLogs.setOnClickListener(v -> shareLog(requireContext()));
+        View installJar = view.findViewById(R.id.install_jar_button);
+        if (installJar != null) {
+            installJar.setOnClickListener(v -> runInstallerWithConfirmation(false));
+            installJar.setOnLongClickListener(v -> {
+                runInstallerWithConfirmation(true);
+                return true;
+            });
         }
-    }
 
-    private File getCurrentProfileDirectory() {
-        String currentProfile = LauncherPreferences.DEFAULT_PREF.getString(
-                LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);
-        if (!Tools.isValidString(currentProfile)) return new File(Tools.DIR_GAME_NEW);
-        LauncherProfiles.load();
-        MinecraftProfile profileObject = LauncherProfiles.mainProfileJson.profiles.get(currentProfile);
-        if (profileObject == null) return new File(Tools.DIR_GAME_NEW);
-        return Tools.getGameDirPath(profileObject);
+        View profileButton = view.findViewById(R.id.nc_profile_button);
+        if (profileButton != null) profileButton.setOnClickListener(v -> Tools.swapFragment(
+                requireActivity(), ProfileEditorFragment.class, ProfileEditorFragment.TAG, null));
+
+        renderAccountManager();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        refreshAccount();
-        refreshNcAccount();
+        renderAccountManager();
+        if (NewClientStore.isLinked(requireContext())) syncAccounts(false);
     }
 
-    /** Карточка NewClient-аккаунта: подключён/нет. */
-    private void refreshNcAccount() {
+    /* ======================= account manager ======================= */
+
+    /** Полная перерисовка панели менеджера аккаунтов. */
+    private void renderAccountManager() {
         if (getView() == null || !isAdded()) return;
-        TextView title = getView().findViewById(R.id.nc_account_card_title);
-        TextView sub = getView().findViewById(R.id.nc_account_card_sub);
-        if (title == null) return;
-        if (NewClientStore.isLinked(requireContext())) {
-            String u = NewClientStore.userTitle(requireContext());
-            title.setText(R.string.nc_account_button_linked);
-            if (sub != null) sub.setText(u == null || u.isEmpty()
-                    ? getString(R.string.nc_menu_account_sub) : u);
-        } else {
-            title.setText(R.string.nc_account_button);
-            if (sub != null) sub.setText(R.string.nc_menu_account_sub);
+        final Context ctx = requireContext();
+        boolean linked = NewClientStore.isLinked(ctx);
+
+        if (mUserView != null) {
+            mUserView.setText(linked
+                    ? getString(R.string.nc_brand) + ": " + NewClientStore.userTitle(ctx)
+                    : getString(R.string.nc_home_not_linked));
         }
+        if (mStatusView != null) {
+            mStatusView.setText(linked ? R.string.nc_home_status_linked : R.string.nc_home_add_hint);
+        }
+        if (mRefreshButton != null) {
+            mRefreshButton.setVisibility(linked ? View.VISIBLE : View.GONE);
+        }
+        if (mAddLabel != null) {
+            mAddLabel.setText(linked ? R.string.nc_home_add_account : R.string.nc_connect_account);
+        }
+
+        if (mAccountsList == null) return;
+        mAccountsList.removeAllViews();
+
+        if (!linked) {
+            if (mEmptyView != null) mEmptyView.setVisibility(View.GONE);
+            return;
+        }
+
+        List<NewClientStore.Account> list = NewClientStore.visibleAccounts(ctx);
+        if (list.isEmpty()) {
+            if (mEmptyView != null) mEmptyView.setVisibility(View.VISIBLE);
+            return;
+        }
+        if (mEmptyView != null) mEmptyView.setVisibility(View.GONE);
+
+        String active = NewClientStore.activeAccount(ctx);
+        if (active == null || active.isEmpty()) {
+            active = list.get(0).name;
+            NewClientStore.setActiveAccount(ctx, active);
+        }
+
+        LayoutInflater inf = LayoutInflater.from(ctx);
+        for (final NewClientStore.Account a : list) {
+            View row = inf.inflate(R.layout.item_nc_home_account, mAccountsList, false);
+            TextView name = row.findViewById(R.id.nc_home_item_name);
+            TextView meta = row.findViewById(R.id.nc_home_item_meta);
+            TextView state = row.findViewById(R.id.nc_home_item_state);
+            ImageView mark = row.findViewById(R.id.nc_home_item_mark);
+            ImageButton delete = row.findViewById(R.id.nc_home_item_delete);
+
+            name.setText(a.name);
+            String server = a.server == null || a.server.isEmpty()
+                    ? getString(R.string.nc_server_none) : a.server;
+            String pw = a.hasPassword() ? getString(R.string.nc_password_set) : getString(R.string.nc_password_unset);
+            meta.setText(server + "  ·  " + pw);
+            state.setText(a.running ? getString(R.string.nc_state_script)
+                    : (a.online ? getString(R.string.nc_state_online) : getString(R.string.nc_state_offline)));
+            state.setTextColor(a.online ? 0xFF3EE08A : 0xFF63748F);
+
+            final boolean selected = a.name.equals(active);
+            row.setSelected(selected);
+            if (mark != null) mark.setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
+
+            row.setOnClickListener(v -> {
+                NewClientStore.setActiveAccount(ctx, a.name);
+                renderAccountManager();
+            });
+            row.setOnLongClickListener(v -> {
+                openAccountsScreen();
+                return true;
+            });
+            if (delete != null) delete.setOnClickListener(v -> confirmDelete(a));
+            mAccountsList.addView(row);
+        }
+    }
+
+    private void confirmDelete(final NewClientStore.Account account) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(getString(R.string.nc_delete_account_title, account.name))
+                .setMessage(R.string.nc_delete_account_msg)
+                .setPositiveButton(R.string.nc_delete, (d, w) -> {
+                    NewClientStore.hideAccount(requireContext(), account.name);
+                    Toast.makeText(requireContext(), R.string.nc_account_deleted, Toast.LENGTH_SHORT).show();
+                    renderAccountManager();
+                })
+                .setNegativeButton(R.string.nc_cancel, null)
+                .show();
+    }
+
+    /** «Добавить аккаунт»: не подключён → линк; подключён → редактор в Telegram. */
+    private void onAddAccount() {
+        if (!NewClientStore.isLinked(requireContext())) {
+            startActivity(new Intent(requireContext(), LinkAccountActivity.class));
+            return;
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://t.me/" + NewClientConfig.BOT + "?startapp=accounts")));
+        } catch (Throwable t) {
+            openAccountsScreen();
+        }
+    }
+
+    private void openAccountsScreen() {
+        startActivity(new Intent(requireContext(), NewClientAccountsActivity.class));
+    }
+
+    /** Тихо (silent=false) или с индикатором (silent=true) тянем список аккаунтов. */
+    private void syncAccounts(boolean showProgress) {
+        final Context ctx = requireContext();
+        if (!NewClientStore.isLinked(ctx)) return;
+        final Context appCtx = ctx.getApplicationContext();
+        final String token = NewClientStore.token(appCtx);
+        final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        if (showProgress && mStatusView != null) {
+            mStatusView.setText(R.string.nc_home_syncing);
+        }
+        new Thread(() -> {
+            try {
+                final List<NewClientStore.Account> list = NewClientApi.accounts(token);
+                NewClientStore.saveAccounts(appCtx, list);
+                main.post(() -> {
+                    renderAccountManager();
+                    if (mStatusView != null) {
+                        mStatusView.setText(getString(R.string.nc_home_synced,
+                                android.text.format.DateFormat.format("HH:mm", System.currentTimeMillis())));
+                    }
+                });
+            } catch (final Exception e) {
+                main.post(() -> {
+                    if (showProgress && mStatusView != null) {
+                        mStatusView.setText(R.string.nc_home_sync_failed);
+                    }
+                });
+            }
+        }, "nc-launcher-home-accounts").start();
+    }
+
+    /** Выход из NewClient-аккаунта (отвязка Telegram-токена). */
+    private void confirmLogout() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.nc_logout_confirm_title)
+                .setMessage(R.string.nc_logout_confirm_msg)
+                .setPositiveButton(R.string.nc_logout, (d, w) -> {
+                    NewClientStore.clear(requireContext());
+                    Toast.makeText(requireContext(), R.string.nc_logout_done, Toast.LENGTH_SHORT).show();
+                    renderAccountManager();
+                })
+                .setNegativeButton(R.string.nc_cancel, null)
+                .show();
     }
 
     private void runInstallerWithConfirmation(boolean isCustomArgs) {

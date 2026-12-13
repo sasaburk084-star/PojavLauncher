@@ -10,6 +10,9 @@ import android.os.Build;
 import android.os.LocaleList;
 
 import androidx.preference.*;
+
+import net.kdt.pojavlaunch.newclient.NcLanguage;
+
 import java.util.*;
 
 public class LocaleUtils extends ContextWrapper {
@@ -28,21 +31,35 @@ public class LocaleUtils extends ContextWrapper {
         }
 
         if(PREF_FORCE_ENGLISH){
-            Resources resources = context.getResources();
-            Configuration configuration = resources.getConfiguration();
+            return applyLocale(context, Locale.ENGLISH);
+        }
 
-            configuration.setLocale(Locale.ENGLISH);
-            Locale.setDefault(Locale.ENGLISH);
-            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N){
-                LocaleList localeList = new LocaleList(Locale.ENGLISH);
-                LocaleList.setDefault(localeList);
-                configuration.setLocales(localeList);
-            }
+        /* NewClient: пользовательский выбор языка (главный экран). */
+        String code = NcLanguage.get(context);
+        if (!code.isEmpty()) {
+            return applyLocale(context, new Locale(code));
+        }
 
-            resources.updateConfiguration(configuration, resources.getDisplayMetrics());
-            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1){
-                context = context.createConfigurationContext(configuration);
-            }
+        return new LocaleUtils(context);
+    }
+
+    /** Apply a concrete locale to the given context's resources. */
+    private static ContextWrapper applyLocale(Context context, Locale locale) {
+        Resources resources = context.getResources();
+        Configuration configuration = resources.getConfiguration();
+
+        Locale.setDefault(locale);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            LocaleList localeList = new LocaleList(locale);
+            LocaleList.setDefault(localeList);
+            configuration.setLocales(localeList);
+        } else {
+            configuration.setLocale(locale);
+        }
+
+        resources.updateConfiguration(configuration, resources.getDisplayMetrics());
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+            context = context.createConfigurationContext(configuration);
         }
 
         return new LocaleUtils(context);

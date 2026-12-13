@@ -16,6 +16,7 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.NonNull;
@@ -31,7 +32,6 @@ import net.kdt.pojavlaunch.multirt.RTSpinnerAdapter;
 import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.profiles.ProfileIconCache;
-import net.kdt.pojavlaunch.profiles.VersionSelectorDialog;
 import net.kdt.pojavlaunch.utils.CropperUtils;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
@@ -158,10 +158,9 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
     }
 
     private View.OnClickListener getVersionSelectListener() {
-        return v -> VersionSelectorDialog.open(v.getContext(), false, (id, snapshot)-> {
-            mTempProfile.lastVersionId = id;
-            mDefaultVersion.setText(id);
-        });
+        /* NewClient: версия зафиксирована — сторонние версии Minecraft недоступны. */
+        return v -> Toast.makeText(v.getContext(), R.string.nc_only_client_download,
+                Toast.LENGTH_LONG).show();
     }
 
 

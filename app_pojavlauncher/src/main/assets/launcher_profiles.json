@@ -4,7 +4,7 @@
       "name": "NewClient",
       "type": "custom",
       "lastVersionId": "fabric-loader-0.20.1-1.21.4",
-      "javaArgs": "-Xmx2048m -XX:+UseG1GC"
+      "javaArgs": "-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:+UseCompressedOops -XX:+UseCompressedClassPointers -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=8M -XX:G1NewSizePercent=20 -XX:G1MaxNewSizePercent=40 -XX:G1ReservePercent=15 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=30 -XX:SurvivorRatio=24 -XX:MaxTenuringThreshold=2 -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+ExplicitGCInvokesConcurrent -Dnewclient.launcher=1"
     }
   },
   "selectedProfile": "b6f2b1a8-7c1e-4f3a-9d2e-5a4c8e7f1b20"

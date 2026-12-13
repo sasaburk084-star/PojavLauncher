@@ -3,6 +3,7 @@ package net.kdt.pojavlaunch.tasks;
 import static net.kdt.pojavlaunch.PojavApplication.sExecutorService;
 
 import android.app.Activity;
+import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -14,6 +15,7 @@ import net.kdt.pojavlaunch.JAssetInfo;
 import net.kdt.pojavlaunch.JAssets;
 import net.kdt.pojavlaunch.JMinecraftVersionList;
 import net.kdt.pojavlaunch.NewJREUtil;
+import net.kdt.pojavlaunch.NewClientSetup;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.mirrors.DownloadMirror;
@@ -58,25 +60,27 @@ public class MinecraftDownloader {
 
     /**
      * Start the game version download process on the global executor service.
-     * @param activity Activity, used for automatic installation of JRE 17 if needed
+     * @param context Context (обычно Activity), используется для определения профиля
+     *                (демо/локальный) и установки JRE 17 при необходимости. Может быть
+     *                {@code null} — тогда профиль считается локальным.
      * @param version The JMinecraftVersionList.Version from the version list, if available
      * @param realVersion The version ID (necessary)
      * @param listener The download status listener
      */
-    public void start(@Nullable Activity activity, @Nullable JMinecraftVersionList.Version version,
+    public void start(@Nullable Context context, @Nullable JMinecraftVersionList.Version version,
                       @NonNull String realVersion, // this was there for a reason
                       @NonNull AsyncMinecraftDownloader.DoneListener listener) {
-        if(activity != null){
-            isLocalProfile = Tools.isLocalProfile(activity);
-            Tools.switchDemo(Tools.isDemoProfile(activity));
+        if(context != null){
+            isLocalProfile = Tools.isLocalProfile(context);
+            Tools.switchDemo(Tools.isDemoProfile(context));
         } else {
             isLocalProfile = true;
-            Tools.switchDemo(true);
+            Tools.switchDemo(false);
         }
 
         sExecutorService.execute(() -> {
             try {
-                downloadGame(activity, version, realVersion);
+                downloadGame(context, version, realVersion);
                 listener.onDownloadDone();
             }catch (Exception e) {
                 listener.onDownloadFailed(e);
@@ -87,12 +91,17 @@ public class MinecraftDownloader {
 
     /**
      * Download the game version.
-     * @param activity Activity, used for automatic installation of JRE 17 if needed
+     * @param context Context (обычно Activity), used for automatic installation of JRE 17 if needed
      * @param verInfo The JMinecraftVersionList.Version from the version list, if available
      * @param versionName The version ID (necessary)
      * @throws Exception when an exception occurs in the function body or in any of the downloading threads.
      */
-    private void downloadGame(Activity activity, JMinecraftVersionList.Version verInfo, String versionName) throws Exception {
+    private void downloadGame(Context context, JMinecraftVersionList.Version verInfo, String versionName) throws Exception {
+        /* NewClient: разрешено скачивать только единый клиент (Fabric-версия + её
+           базовая Minecraft). Любые другие версии/папки не качаем. */
+        if (!isAllowedVersion(versionName)) {
+            throw new IOException("Blocked download of unsupported version: " + versionName);
+        }
         // Put up a dummy progress line, for the activity to start the service and do all the other necessary
         // work to keep the launcher alive. We will replace this line when we will start downloading stuff.
         ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 0, R.string.newdl_starting);
@@ -107,8 +116,9 @@ public class MinecraftDownloader {
         mDownloaderThreadException = new AtomicReference<>(null);
         mUseFileCounter = false;
 
-        if(!downloadAndProcessMetadata(activity, verInfo, versionName)) {
-            throw new RuntimeException(activity.getString(R.string.exception_failed_to_unpack_jre17));
+        if(!downloadAndProcessMetadata(context, verInfo, versionName)) {
+            throw new RuntimeException(context == null ? "Failed to unpack JRE17"
+                    : context.getString(R.string.exception_failed_to_unpack_jre17));
         }
 
         ArrayBlockingQueue<Runnable> taskQueue =
@@ -146,6 +156,7 @@ public class MinecraftDownloader {
         long dlFileCounter = mProcessedFileCounter.get();
         // Guard against division by zero if no task was ever scheduled.
         int progress = mTotalFileCount > 0 ? (int)((dlFileCounter * 100L) / mTotalFileCount) : 0;
+        progress = clampPercent(progress);
         ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress,
                 R.string.newdl_downloading_game_files, progress, dlFileCounter,
                 mTotalFileCount, speed);
@@ -158,9 +169,22 @@ public class MinecraftDownloader {
         double dlRemainingMegabytes = Math.max(0d, dlTotalMegabytes - dlSizeMegabytes);
         // Guard against division by zero when the total size could not be determined.
         int progress = mTotalSize > 0 ? (int)((dlFileSize * 100L) / mTotalSize) : 0;
+        progress = clampPercent(progress);
         ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress,
                 R.string.newdl_downloading_game_files_size, progress, dlSizeMegabytes,
                 dlTotalMegabytes, dlRemainingMegabytes, speed);
+    }
+
+    /** Держим проценты строго в диапазоне 0..100 (после retry/докачек счётчик мог уехать). */
+    private static int clampPercent(int progress) {
+        return Math.max(0, Math.min(100, progress));
+    }
+
+    /** Разрешены только версии, относящиеся к единому клиенту NewClient. */
+    private static boolean isAllowedVersion(String versionName) {
+        if (versionName == null) return false;
+        return NewClientSetup.FABRIC_VERSION_ID.equals(versionName)
+                || NewClientSetup.BASE_VERSION_ID.equals(versionName);
     }
 
     private File createGameJsonPath(String versionId) {
@@ -246,13 +270,13 @@ public class MinecraftDownloader {
     /**
      * Download (if necessary) and process a version's metadata, scheduling all downloads that this
      * version needs.
-     * @param activity Activity, used for automatic installation of JRE 17 if needed
+     * @param context Context (обычно Activity), used for automatic installation of JRE 17 if needed
      * @param verInfo The JMinecraftVersionList.Version from the version list, if available
      * @param versionName The version ID (necessary)
      * @return false if JRE17 installation failed, true otherwise
      * @throws IOException if the download of any of the metadata files fails
      */
-    private boolean downloadAndProcessMetadata(Activity activity, JMinecraftVersionList.Version verInfo, String versionName) throws IOException, MirrorTamperedException {
+    private boolean downloadAndProcessMetadata(Context context, JMinecraftVersionList.Version verInfo, String versionName) throws IOException, MirrorTamperedException {
         File versionJsonFile;
         if(verInfo != null) versionJsonFile = downloadGameJson(verInfo);
         else versionJsonFile = createGameJsonPath(versionName);
@@ -262,7 +286,8 @@ public class MinecraftDownloader {
             throw new IOException("Unable to read Version JSON for version " + versionName);
         }
 
-        if(activity != null && !NewJREUtil.installNewJreIfNeeded(activity, verInfo)){
+        if(context instanceof Activity
+                && !NewJREUtil.installNewJreIfNeeded((Activity) context, verInfo)){
             return false;
         }
 
@@ -280,7 +305,7 @@ public class MinecraftDownloader {
         if(Tools.isValidString(verInfo.inheritsFrom)) {
             JMinecraftVersionList.Version inheritedVersion = AsyncMinecraftDownloader.getListedVersion(verInfo.inheritsFrom);
             // Infinite inheritance !?! :noway:
-            return downloadAndProcessMetadata(activity, inheritedVersion, verInfo.inheritsFrom);
+            return downloadAndProcessMetadata(context, inheritedVersion, verInfo.inheritsFrom);
         }
         return true;
     }

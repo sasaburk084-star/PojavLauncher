@@ -84,7 +84,7 @@ public class NewClientAccountsActivity extends Activity {
         linkButton.setText(R.string.nc_unlink);
         refreshButton.setEnabled(true);
         telegramButton.setEnabled(true);
-        List<NewClientStore.Account> cache = NewClientStore.accounts(this);
+        List<NewClientStore.Account> cache = NewClientStore.visibleAccounts(this);
         renderList(cache);
         /* Тихо обновляем с сервера. */
         refresh();
@@ -99,7 +99,7 @@ public class NewClientAccountsActivity extends Activity {
                 final List<NewClientStore.Account> list = NewClientApi.accounts(token);
                 NewClientStore.saveAccounts(this, list);
                 runOnUiThread(() -> {
-                    renderList(list);
+                    renderList(NewClientStore.visibleAccounts(this));
                     statusView.setText("Аккаунтов: " + list.size()
                             + "  ·  обновлено " + android.text.format.DateFormat
                             .format("HH:mm", System.currentTimeMillis()));
@@ -170,7 +170,7 @@ public class NewClientAccountsActivity extends Activity {
                 final List<NewClientStore.Account> list = NewClientApi.accounts(token);
                 NewClientStore.saveAccounts(this, list);
                 runOnUiThread(() -> {
-                    renderList(list);
+                    renderList(NewClientStore.visibleAccounts(this));
                     Toast.makeText(this, "Сохранено", Toast.LENGTH_SHORT).show();
                 });
             } catch (final Exception e) {

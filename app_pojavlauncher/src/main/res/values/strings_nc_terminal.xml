@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NewClient Launcher - терминальный флоу (подключение + установка). -->
+<resources>
+    <string name="nc_term_brand">NewClient</string>
+    <string name="nc_term_console">:: console</string>
+    <string name="nc_term_stage">Инициализация…</string>
+    <string name="nc_term_percent">—</string>
+    <string name="nc_term_retry">Повторить</string>
+    <string name="nc_term_skip">Пропустить</string>
+    <string name="nc_term_telegram">Открыть Telegram</string>
+</resources>

@@ -12,11 +12,15 @@
         android:layout_height="match_parent"
         android:layout_weight="1"
 
-        android:textSize="@dimen/_16ssp"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:textColor="@color/nc_text"
+        android:textSize="@dimen/_15ssp"
         android:gravity="center_vertical"
-        android:drawablePadding="@dimen/_6sdp"
-        android:paddingStart="@dimen/_8sdp"
-        app:drawableStartSize="@dimen/_30sdp"
+        android:drawablePadding="@dimen/_8sdp"
+        android:paddingStart="@dimen/_12sdp"
+        android:paddingEnd="@dimen/_8sdp"
+        app:drawableStartSize="@dimen/_28sdp"
 
         tools:text="HELLO THERE"
         tools:drawableStart="@mipmap/ic_launcher"
@@ -30,10 +34,10 @@
         android:layout_width="@dimen/_52sdp"
         android:layout_height="match_parent"
         android:background="?attr/selectableItemBackground"
-        android:src="@drawable/ic_menu_delete_forever"
+        android:contentDescription="@string/nc_delete"
+        android:src="@drawable/nc_icon_trash"
 
         android:padding="@dimen/padding_moderate"
         />
 
 </LinearLayout>
-

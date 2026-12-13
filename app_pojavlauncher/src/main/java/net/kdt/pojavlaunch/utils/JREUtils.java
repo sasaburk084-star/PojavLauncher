@@ -336,6 +336,16 @@ public class JREUtils {
         Tools.fullyExit();
     }
 
+    /** NewClient: язык для Minecraft (выбор пользователя из главного экрана). */
+    private static String mcUserLanguage(Context ctx) {
+        try {
+            String code = net.kdt.pojavlaunch.newclient.NcLanguage.javaLang(ctx);
+            if (code != null && !code.isEmpty()) return code;
+        } catch (Throwable ignored) {}
+        String sys = System.getProperty("user.language");
+        return sys == null ? "en" : sys;
+    }
+
     /**
      *  Gives an argument list filled with both the user args
      *  and the auto-generated ones (eg. the window resolution).
@@ -352,7 +362,7 @@ public class JREUtils {
                 "-Djava.io.tmpdir=" + Tools.DIR_CACHE.getAbsolutePath(),
                 "-Djna.boot.library.path=" + NATIVE_LIB_DIR,
                 "-Duser.home=" + Tools.DIR_GAME_HOME,
-                "-Duser.language=" + System.getProperty("user.language"),
+                "-Duser.language=" + mcUserLanguage(ctx),
                 "-Dos.name=Linux",
                 "-Dos.version=Android-" + Build.VERSION.RELEASE,
                 "-Dpojav.path.minecraft=" + Tools.DIR_GAME_NEW,

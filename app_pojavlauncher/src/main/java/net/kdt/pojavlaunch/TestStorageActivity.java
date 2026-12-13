@@ -67,7 +67,10 @@ public class TestStorageActivity extends Activity {
         AsyncAssetManager.unpackSingleFiles(this);
         NewClientSetup.install(this);
 
-        Intent intent =  new Intent(this, LauncherActivity.class);
+        // NewClient: сначала показываем терминальный флоу (подключение + установка),
+        // а он уже переходит на главный экран лаунчера.
+        Intent intent = new Intent(this,
+                net.kdt.pojavlaunch.newclient.TerminalActivity.class);
         startActivity(intent);
         finish();
     }

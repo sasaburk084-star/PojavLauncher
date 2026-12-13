@@ -42,10 +42,15 @@ public final class UpdateChecker {
     public static void enforce(final Activity activity) {
         if (activity == null || activity.isFinishing()) return;
         check(activity, true, (forced, version, code, notes, url, sha256) -> {
-            if (forced && !activity.isFinishing()) {
-                NewClientStore.saveRequiredUpdate(activity, version, code, notes, url, sha256, true);
+            if (activity.isFinishing()) return;
+            if (forced) {
+                NewClientStore.saveRequiredUpdate(activity, version,
+                        Math.max(code, NewClientConfig.VERSION_CODE + 1), notes, url, sha256, true);
                 activity.startActivity(new Intent(activity, UpdateActivity.class));
                 activity.finish();
+            } else {
+                /* Лаунчер актуален — проверяем версию КЛИЕНТСКОЙ сборки. */
+                ClientUpdater.enforce(activity);
             }
         });
     }

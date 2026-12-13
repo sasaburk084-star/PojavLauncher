@@ -83,6 +83,11 @@ public class LinkPollService extends Service {
                     onConfirmed(r);
                     return;
                 }
+                if ("denied".equals(st) || "rejected".equals(st)
+                        || "cancel".equals(st) || "cancelled".equals(st)) {
+                    onBlocked("Вход отклонён пользователем");
+                    return;
+                }
                 if ("expired".equals(st)) {
                     onExpired();
                 }

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NewClient - строка менеджера аккаунтов на главном экране.
+  Слева — метка активного ника, затем имя/сервер, статус и кнопка удаления.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nc_home_item_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/_8sdp"
+    android:background="@drawable/nc_row"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/_12sdp"
+    android:paddingEnd="@dimen/_6sdp"
+    android:paddingTop="@dimen/_10sdp"
+    android:paddingBottom="@dimen/_10sdp">
+
+    <ImageView
+        android:id="@+id/nc_home_item_mark"
+        android:layout_width="@dimen/_20sdp"
+        android:layout_height="@dimen/_20sdp"
+        android:contentDescription="@string/nc_home_active"
+        android:src="@drawable/nc_icon_check"
+        android:visibility="invisible"
+        tools:visibility="visible" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/_10sdp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/nc_home_item_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/noto_sans_bold"
+            android:textColor="@color/nc_text"
+            android:textSize="@dimen/_15ssp"
+            tools:text="Steve" />
+
+        <TextView
+            android:id="@+id/nc_home_item_meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_1sdp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/nc_text_dim"
+            android:textSize="@dimen/_11ssp"
+            tools:text="mc.newclient.gg  ·  пароль задан" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/nc_home_item_state"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/_8sdp"
+        android:fontFamily="@font/noto_sans_bold"
+        android:textColor="@color/nc_text_faint"
+        android:textSize="@dimen/_10ssp"
+        tools:text="онлайн" />
+
+    <ImageButton
+        android:id="@+id/nc_home_item_delete"
+        android:layout_width="@dimen/_38sdp"
+        android:layout_height="@dimen/_38sdp"
+        android:layout_marginStart="@dimen/_4sdp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/nc_delete"
+        android:padding="@dimen/_9sdp"
+        android:src="@drawable/nc_icon_trash" />
+</LinearLayout>

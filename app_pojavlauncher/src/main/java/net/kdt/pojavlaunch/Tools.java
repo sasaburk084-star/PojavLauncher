@@ -62,6 +62,7 @@ import net.kdt.pojavlaunch.utils.DateUtils;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
 import net.kdt.pojavlaunch.utils.FileUtils;
 import net.kdt.pojavlaunch.utils.GLInfoUtils;
+import net.kdt.pojavlaunch.utils.GameLanguageUtils;
 import net.kdt.pojavlaunch.utils.JREUtils;
 import net.kdt.pojavlaunch.utils.JSONUtils;
 import net.kdt.pojavlaunch.utils.MCOptionUtils;
@@ -259,6 +260,21 @@ public final class Tools {
         return renderDistance > 7;
     }
 
+    /**
+     * NewClient: применяет выбранный на главном экране язык к Minecraft,
+     * записывая {@code lang:<mc_locale>} в options.txt игрового каталога.
+     */
+    private static void applySelectedLanguage(File gamedir, Context ctx) {
+        try {
+            String mcLang = net.kdt.pojavlaunch.newclient.NcLanguage.mcLang(ctx);
+            if (mcLang == null || mcLang.isEmpty()) return;
+            MCOptionUtils.load(gamedir.getAbsolutePath());
+            MCOptionUtils.set("lang", mcLang);
+            MCOptionUtils.save();
+        } catch (Throwable ignored) {
+        }
+    }
+
     public static void launchMinecraft(final AppCompatActivity activity, MinecraftAccount minecraftAccount,
                                        MinecraftProfile minecraftProfile, String versionId, int versionJavaRequirement) throws Throwable {
         int freeDeviceMemory = getFreeDeviceMemory(activity);
@@ -286,6 +302,8 @@ public final class Tools {
         }
         LauncherProfiles.load();
         File gamedir = Tools.getGameDirPath(minecraftProfile);
+        /* NewClient: применяем выбранный в лаунчере язык к самой игре (options.txt). */
+        GameLanguageUtils.applySelectedLanguage(activity, gamedir);
         if(checkRenderDistance(gamedir)) {
             LifecycleAwareAlertDialog.DialogCreator dialogCreator = ((alertDialog, dialogBuilder) ->
                     dialogBuilder.setMessage(activity.getString(R.string.ltw_render_distance_warning_msg))
@@ -309,6 +327,10 @@ public final class Tools {
 
         // Pre-process specific files
         disableSplash(gamedir);
+
+        // NewClient: применить выбранный на главном экране язык к Minecraft.
+        applySelectedLanguage(gamedir, activity);
+
         String[] launchArgs = getMinecraftClientArgs(minecraftAccount, versionInfo, gamedir);
 
         // Select the appropriate openGL version
@@ -345,6 +367,10 @@ public final class Tools {
         // ctx.appendlnToLog("full args: "+javaArgList.toString());
         String args = LauncherPreferences.PREF_CUSTOM_JAVA_ARGS;
         if(Tools.isValidString(minecraftProfile.javaArgs)) args = minecraftProfile.javaArgs;
+        /* NewClient: маркер запуска через лаунчер — клиентский мод без него не пускает в игру. */
+        if(args == null || !args.contains("-Dnewclient.launcher")) {
+            args = (args == null ? "" : args + " ") + "-Dnewclient.launcher=1";
+        }
         FFmpegPlugin.discover(activity);
         JREUtils.launchJavaVM(activity, runtime, gamedir, javaArgList, args);
         // If we returned, this means that the JVM exit dialog has been shown and we don't need to be active anymore.
@@ -690,6 +716,30 @@ public final class Tools {
                 try (OutputStream outputStream = new FileOutputStream(destinationFile)){
                     IOUtils.copy(inputStream, outputStream);
                 }
+            }
+        }
+    }
+
+    /**
+     * Copy an asset only if it is missing or its uncompressed size differs from the
+     * already extracted copy. This avoids re-copying large, unchanged files (eg. the
+     * bundled mods) on every launcher start, while still refreshing them after an
+     * app update that ships a different asset.
+     */
+    public static void copyAssetFileIfDifferent(Context ctx, String fileName, String output, String outputName) throws IOException {
+        File parentFolder = new File(output);
+        FileUtils.ensureDirectory(parentFolder);
+        File destinationFile = new File(output, outputName);
+        if(destinationFile.isFile()) {
+            long assetSize;
+            try(InputStream inputStream = ctx.getAssets().open(fileName)) {
+                assetSize = inputStream.available();
+            }
+            if(assetSize > 0 && assetSize == destinationFile.length()) return;
+        }
+        try(InputStream inputStream = ctx.getAssets().open(fileName)) {
+            try (OutputStream outputStream = new FileOutputStream(destinationFile)){
+                IOUtils.copy(inputStream, outputStream);
             }
         }
     }
@@ -1145,34 +1195,9 @@ public final class Tools {
     }
 
     public static void installMod(Activity activity, boolean customJavaArgs) {
-        if (MultiRTUtils.getExactJreName(8) == null) {
-            Toast.makeText(activity, R.string.multirt_nojava8rt, Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        if(!customJavaArgs){ // Launch the intent to get the jar file
-            if(!(activity instanceof LauncherActivity))
-                throw new IllegalStateException("Cannot start Mod Installer without LauncherActivity");
-            LauncherActivity launcherActivity = (LauncherActivity)activity;
-            launcherActivity.modInstallerLauncher.launch(null);
-            return;
-        }
-
-        // install mods with custom arguments
-        final EditText editText = new EditText(activity);
-        editText.setSingleLine();
-        editText.setHint("-jar/-cp /path/to/file.jar ...");
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity)
-                .setTitle(R.string.alerttitle_installmod)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setView(editText)
-                .setPositiveButton(android.R.string.ok, (di, i) -> {
-                    Intent intent = new Intent(activity, JavaGUILauncherActivity.class);
-                    intent.putExtra("javaArgs", editText.getText().toString());
-                    activity.startActivity(intent);
-                });
-        builder.show();
+        /* NewClient: разрешён только единый клиент, который сам ставит свой мод.
+           Произвольные .jar-моды и сторонние версии скачивать/устанавливать нельзя. */
+        Toast.makeText(activity, R.string.nc_only_client_download, Toast.LENGTH_LONG).show();
     }
 
     /** Display and return a progress dialog, instructing to wait */

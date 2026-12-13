@@ -1,60 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Блокирующий экран принудительного обновления. Только одна кнопка. -->
+<!-- Блокирующий экран принудительного обновления (стиль NewClient). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF0B0F14"
+    android:background="@drawable/nc_bg_gradient"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="@dimen/_24sdp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="@dimen/_40sdp"
+        android:fontFamily="@font/noto_sans_bold"
         android:text="@string/nc_update_title"
-        android:textColor="#FFFFB86B"
-        android:textSize="26sp"
-        android:textStyle="bold" />
+        android:textColor="@color/nc_cyan"
+        android:textSize="@dimen/_26ssp" />
 
     <TextView
         android:id="@+id/nc_upd_version"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="@dimen/_14sdp"
         android:gravity="center"
-        android:textColor="#FFE6F1EF"
-        android:textSize="16sp" />
+        android:textColor="@color/nc_text"
+        android:textSize="@dimen/_16ssp" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="@dimen/_18sdp"
         android:layout_weight="1">
 
         <TextView
             android:id="@+id/nc_upd_notes"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#FF111820"
-            android:padding="16dp"
-            android:textColor="#FF93A6A3"
-            android:textSize="14sp" />
+            android:background="@drawable/nc_panel"
+            android:padding="@dimen/_16sdp"
+            android:textColor="@color/nc_text_dim"
+            android:textSize="@dimen/_14ssp" />
     </ScrollView>
 
     <TextView
         android:id="@+id/nc_upd_progress"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="@dimen/_14sdp"
         android:gravity="center"
-        android:textColor="#FF93A6A3"
-        android:textSize="13sp" />
+        android:textColor="@color/nc_text_dim"
+        android:textSize="@dimen/_13ssp" />
 
     <Button
         android:id="@+id/nc_upd_button"
+        style="@style/NC.PrimaryButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="@dimen/_16sdp"
         android:text="@string/nc_update_button" />
 </LinearLayout>

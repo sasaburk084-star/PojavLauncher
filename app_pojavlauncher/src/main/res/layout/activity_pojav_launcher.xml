@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   NewClient Launcher - launcher activity shell.
-  Distinct top bar: brand mark + account area + settings, then the dynamic
-  fragment container and the download/progress strip at the bottom.
+  Tidy two-row top bar: brand + language selector + settings, then the
+  Minecraft account row (full width so the label never gets clipped).
   IDs (account_spinner / setting_button / container_fragment / progress_layout)
   are kept because LauncherActivity.bindViews() looks them up.
 -->
@@ -14,48 +14,111 @@
     android:background="@drawable/nc_bg_gradient">
 
     <!-- ================= Top bar ================= -->
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:id="@+id/nc_top_bar"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_60sdp"
+        android:layout_height="wrap_content"
         android:background="@drawable/nc_topbar"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/_16sdp"
+        android:paddingTop="@dimen/_10sdp"
+        android:paddingEnd="@dimen/_12sdp"
+        android:paddingBottom="@dimen/_10sdp"
         app:layout_constraintTop_toTopOf="parent">
 
-        <ImageView
-            android:id="@+id/nc_brand_mark"
-            android:layout_width="@dimen/_38sdp"
-            android:layout_height="@dimen/_38sdp"
-            android:layout_marginStart="@dimen/_16sdp"
-            android:contentDescription="@string/app_short_name"
-            android:src="@drawable/nc_logo"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+        <!-- Row 1: brand + language + settings -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
+            <ImageView
+                android:id="@+id/nc_brand_mark"
+                android:layout_width="@dimen/_34sdp"
+                android:layout_height="@dimen/_34sdp"
+                android:contentDescription="@string/app_short_name"
+                android:src="@drawable/nc_logo" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_10sdp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/noto_sans_bold"
+                    android:maxLines="1"
+                    android:text="@string/app_name"
+                    android:textColor="@color/nc_text"
+                    android:textSize="@dimen/_17ssp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/nc_tagline"
+                    android:textColor="@color/nc_cyan"
+                    android:textSize="@dimen/_10ssp" />
+            </LinearLayout>
+
+            <!-- Language selector -->
+            <LinearLayout
+                android:id="@+id/nc_language_button"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/_34sdp"
+                android:layout_marginEnd="@dimen/_4sdp"
+                android:background="@drawable/nc_pill"
+                android:clickable="true"
+                android:contentDescription="@string/nc_language"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_12sdp">
+
+                <ImageView
+                    android:layout_width="@dimen/_18sdp"
+                    android:layout_height="@dimen/_18sdp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/nc_icon_globe" />
+
+                <TextView
+                    android:id="@+id/nc_language_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_6sdp"
+                    android:fontFamily="@font/noto_sans_bold"
+                    android:text="AUTO"
+                    android:textColor="@color/nc_text"
+                    android:textSize="@dimen/_11ssp" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/setting_button"
+                android:layout_width="@dimen/_40sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/nc_menu_settings"
+                android:padding="@dimen/_9sdp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/nc_icon_settings" />
+        </LinearLayout>
+
+        <!-- Row 2: Minecraft account (full width, never truncated) -->
         <com.kdt.mcgui.mcAccountSpinner
             android:id="@+id/account_spinner"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/_60sdp"
-            android:dropDownVerticalOffset="@dimen/_60sdp"
-            android:dropDownWidth="@dimen/_250sdp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/setting_button"
-            app:layout_constraintStart_toEndOf="@id/nc_brand_mark"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <ImageButton
-            android:id="@+id/setting_button"
-            android:layout_width="@dimen/_60sdp"
-            android:layout_height="@dimen/_60sdp"
-            android:background="?attr/selectableItemBackground"
-            android:contentDescription="@string/nc_menu_settings"
-            android:padding="@dimen/_17sdp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/nc_icon_settings"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_48sdp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:dropDownWidth="match_parent"
+            android:popupBackground="@drawable/nc_panel" />
+    </LinearLayout>
 
     <View
         android:id="@+id/nc_topbar_divider"

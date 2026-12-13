@@ -36,10 +36,25 @@ public final class NewClientConfig {
     /** major*10000 + minor*100 + patch. Должно совпадать с VERSION_NAME. */
     public static final int VERSION_CODE = 10000;
 
+    /**
+     * Версия КЛИЕНТСКОЙ сборки (Minecraft-бандла: Fabric-версия + моды
+     * NewClient/Baritone), встроенной в этот APK. Это НЕ версия лаунчера.
+     * Поднимается вручную вместе с публикацией новой сборки на воркере; если
+     * сервер отдаёт код больше — лаунчер обязан обновить клиент.
+     */
+    public static final String CLIENT_VERSION_NAME = "1.0.0";
+    /** major*10000 + minor*100 + patch. Должно совпадать с CLIENT_VERSION_NAME. */
+    public static final int CLIENT_VERSION_CODE = 10000;
+
     /** Канал уведомления сервиса входа. */
     public static final String LOGIN_CHANNEL = "nc_login";
     public static final int NOTIF_WAIT = 42;
     public static final int NOTIF_DONE = 43;
+
+    /** Канал уведомления терминального флоу (подключение + установка). */
+    public static final String FLOW_CHANNEL = "nc_flow";
+    public static final int NOTIF_FLOW = 44;
+    public static final int NOTIF_FLOW_DONE = 45;
 
     /** Код запроса установки APK (REQUEST_INSTALL_PACKAGES). */
     public static final int REQUEST_INSTALL = 7021;

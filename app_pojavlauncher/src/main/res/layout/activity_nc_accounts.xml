@@ -1,45 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Список аккаунтов NewClient и состояние подключения. -->
+<!-- Список аккаунтов NewClient и состояние подключения (стиль NewClient). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF0B0F14"
+    android:background="@drawable/nc_bg_gradient"
     android:orientation="vertical"
-    android:padding="22dp">
+    android:padding="@dimen/_20sdp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/noto_sans_bold"
         android:text="@string/nc_accounts_title"
-        android:textColor="#FFE6F1EF"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:textColor="@color/nc_text"
+        android:textSize="@dimen/_22ssp" />
 
     <TextView
         android:id="@+id/nc_accounts_user"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:textColor="#FF5EEAD4"
-        android:textSize="14sp"
-        android:text="@string/nc_accounts_not_linked" />
+        android:layout_marginTop="@dimen/_8sdp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/nc_accounts_not_linked"
+        android:textColor="@color/nc_cyan"
+        android:textSize="@dimen/_14ssp" />
 
     <TextView
         android:id="@+id/nc_accounts_status"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:textColor="#FF93A6A3"
-        android:textSize="13sp" />
+        android:layout_marginTop="@dimen/_4sdp"
+        android:textColor="@color/nc_text_dim"
+        android:textSize="@dimen/_12ssp"
+        tools:text="Ниже — аккаунты, привязанные к этому Telegram-аккаунту." />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="@dimen/_16sdp"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/nc_accounts_link"
+            style="@style/NC.PrimaryButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -47,25 +52,28 @@
 
         <Button
             android:id="@+id/nc_accounts_refresh"
+            style="@style/NC.GhostButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="@dimen/_10sdp"
             android:layout_weight="1"
             android:text="@string/nc_refresh" />
     </LinearLayout>
 
     <Button
         android:id="@+id/nc_accounts_telegram"
+        style="@style/NC.GhostButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="@dimen/_10sdp"
         android:text="@string/nc_edit_in_telegram" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
-        android:layout_weight="1">
+        android:layout_marginTop="@dimen/_14sdp"
+        android:layout_weight="1"
+        android:scrollbars="none">
 
         <LinearLayout
             android:id="@+id/nc_accounts_list"
@@ -77,8 +85,8 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="@dimen/_14sdp"
         android:text="@string/nc_accounts_separation_note"
-        android:textColor="#FF5D726F"
-        android:textSize="12sp" />
+        android:textColor="@color/nc_text_faint"
+        android:textSize="@dimen/_11ssp" />
 </LinearLayout>

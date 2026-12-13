@@ -12,6 +12,7 @@ import com.google.gson.JsonSyntaxException;
 import com.google.gson.stream.JsonReader;
 
 import net.kdt.pojavlaunch.JMinecraftVersionList;
+import net.kdt.pojavlaunch.NewClientSetup;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
@@ -20,13 +21,31 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
-/** Class getting the version list, and that's all really */
+/**
+ * Class getting the version list, and that's all really.
+ *
+ * <p>NewClient: лаунчер позволяет скачать только единый клиент, поэтому
+ * список версий жёстко фильтруется до версий, необходимых клиенту —
+ * базовой Minecraft (см. {@link NewClientSetup#BASE_VERSION_ID}) и Fabric-версии
+ * клиента ({@link NewClientSetup#FABRIC_VERSION_ID}). Любые другие версии в UI
+ * не попадут.</p>
+ */
 public class AsyncVersionList {
 
     /** Alternate location for the version manifest, used if the configured repository fails. */
     private static final String FALLBACK_VERSION_MANIFEST_URL =
             "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json";
+
+    /** Единственные допустимые версии: база клиента и его Fabric-обёртка. */
+    private static final Set<String> ALLOWED_VERSION_IDS = new HashSet<>(Arrays.asList(
+            NewClientSetup.FABRIC_VERSION_ID,
+            NewClientSetup.BASE_VERSION_ID
+    ));
 
     public void getVersionList(@Nullable VersionDoneListener listener, boolean secondPass){
         sExecutorService.execute(() -> {
@@ -55,9 +74,25 @@ public class AsyncVersionList {
                 }
             }
 
+            /* NewClient: отдаём только версии, нужные единому клиенту. */
+            versionList = restrictToClient(versionList);
+
             if(listener != null)
                 listener.onVersionDone(versionList);
         });
+    }
+
+    /** Оставить в списке только версии, допустимые для NewClient-клиента. */
+    private JMinecraftVersionList restrictToClient(JMinecraftVersionList list) {
+        if (list == null || list.versions == null) return list;
+        ArrayList<JMinecraftVersionList.Version> kept = new ArrayList<>();
+        for (JMinecraftVersionList.Version version : list.versions) {
+            if (version != null && version.id != null && ALLOWED_VERSION_IDS.contains(version.id)) {
+                kept.add(version);
+            }
+        }
+        list.versions = kept.toArray(new JMinecraftVersionList.Version[0]);
+        return list;
     }
 
 

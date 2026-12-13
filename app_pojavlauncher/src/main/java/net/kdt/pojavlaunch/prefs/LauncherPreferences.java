@@ -26,6 +26,31 @@ public class LauncherPreferences {
     public static SharedPreferences DEFAULT_PREF;
     public static String PREF_RENDERER = "opengles2";
 
+    /**
+     * Tuned default JVM arguments used when neither the profile nor the user sets any.
+     * Target: the bundled JRE 21, low and stable frame times on mobile.
+     *
+     * Rationale:
+     *  - G1GC (not ZGC): ZGC relies on multi-mapping of large address ranges which is
+     *    not reliably supported on Android; G1 is the safe, well tested choice.
+     *  - MaxGCPauseMillis=50 + a moderately sized young gen keeps stop-the-world
+     *    pauses short enough to avoid visible stutters, without huge AlwaysPreTouch.
+     *  - No -XX:+AlwaysPreTouch / -XX:+UseLargePages: touching the whole heap at start
+     *    is slow on mobile and often ends in OOM.
+     *  - Compressed oops/class pointers and PerfDisableSharedMem reduce memory
+     *    footprint and per-start disk I/O (hsperfdata).
+     *  - ExplicitGCInvokesConcurrent turns System.gc() calls (common in modded MC)
+     *    into a concurrent cycle instead of a long full GC.
+     *  - The heap size itself (-Xms/-Xmx) is injected from PREF_RAM_ALLOCATION.
+     */
+    public static final String DEFAULT_JVM_ARGS =
+            "-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:+UseCompressedOops "
+            + "-XX:+UseCompressedClassPointers -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=8M "
+            + "-XX:G1NewSizePercent=20 -XX:G1MaxNewSizePercent=40 -XX:G1ReservePercent=15 "
+            + "-XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=30 -XX:SurvivorRatio=24 "
+            + "-XX:MaxTenuringThreshold=2 -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem "
+            + "-XX:+ExplicitGCInvokesConcurrent -Dnewclient.launcher=1";
+
 	public static boolean PREF_IGNORE_NOTCH = false;
 	public static int PREF_NOTCH_SIZE = 0;
 	public static float PREF_BUTTONSIZE = 100f;
@@ -82,12 +107,12 @@ public class LauncherPreferences {
 		PREF_LONGPRESS_TRIGGER = DEFAULT_PREF.getInt("timeLongPressTrigger", 300);
 		PREF_DEFAULTCTRL_PATH = DEFAULT_PREF.getString("defaultCtrl", Tools.CTRLDEF_FILE);
         PREF_FORCE_ENGLISH = DEFAULT_PREF.getBoolean("force_english", false);
-        PREF_CHECK_LIBRARY_SHA = DEFAULT_PREF.getBoolean("checkLibraries",true);
+        PREF_CHECK_LIBRARY_SHA = DEFAULT_PREF.getBoolean("checkLibraries",false);
         PREF_DISABLE_GESTURES = DEFAULT_PREF.getBoolean("disableGestures",false);
         PREF_DISABLE_SWAP_HAND = DEFAULT_PREF.getBoolean("disableDoubleTap", false);
         PREF_RAM_ALLOCATION = DEFAULT_PREF.getInt("allocation", findBestRAMAllocation(ctx));
-        PREF_CUSTOM_JAVA_ARGS = DEFAULT_PREF.getString("javaArgs", "");
-        PREF_SUSTAINED_PERFORMANCE = DEFAULT_PREF.getBoolean("sustainedPerformance", isDevicePowerful);
+        PREF_CUSTOM_JAVA_ARGS = DEFAULT_PREF.getString("javaArgs", DEFAULT_JVM_ARGS);
+        PREF_SUSTAINED_PERFORMANCE = DEFAULT_PREF.getBoolean("sustainedPerformance", false);
         PREF_VIRTUAL_MOUSE_START = DEFAULT_PREF.getBoolean("mouse_start", false);
         PREF_ARC_CAPES = DEFAULT_PREF.getBoolean("arc_capes",false);
         PREF_USE_ALTERNATE_SURFACE = DEFAULT_PREF.getBoolean("alternate_surface", isDevicePowerful);
@@ -99,16 +124,16 @@ public class LauncherPreferences {
         PREF_GYRO_SMOOTHING = DEFAULT_PREF.getBoolean("gyroSmoothing", true);
         PREF_GYRO_INVERT_X = DEFAULT_PREF.getBoolean("gyroInvertX", false);
         PREF_GYRO_INVERT_Y = DEFAULT_PREF.getBoolean("gyroInvertY", false);
-        PREF_FORCE_VSYNC = DEFAULT_PREF.getBoolean("force_vsync", isDevicePowerful);
+        PREF_FORCE_VSYNC = DEFAULT_PREF.getBoolean("force_vsync", false);
         PREF_BUTTON_ALL_CAPS = DEFAULT_PREF.getBoolean("buttonAllCaps", true);
         PREF_DUMP_SHADERS = DEFAULT_PREF.getBoolean("dump_shaders", false);
         PREF_DEADZONE_SCALE = ((float) DEFAULT_PREF.getInt("gamepad_deadzone_scale", 100))/100f;
         PREF_BIG_CORE_AFFINITY = DEFAULT_PREF.getBoolean("bigCoreAffinity", false);
         PREF_ZINK_PREFER_SYSTEM_DRIVER = DEFAULT_PREF.getBoolean("zinkPreferSystemDriver", false);
         PREF_DOWNLOAD_SOURCE = DEFAULT_PREF.getString("downloadSource", "default");
-        PREF_VERIFY_MANIFEST = DEFAULT_PREF.getBoolean("verifyManifest", true);
+        PREF_VERIFY_MANIFEST = DEFAULT_PREF.getBoolean("verifyManifest", false);
         PREF_SKIP_NOTIFICATION_PERMISSION_CHECK = DEFAULT_PREF.getBoolean(PREF_KEY_SKIP_NOTIFICATION_CHECK, false);
-        PREF_VSYNC_IN_ZINK = DEFAULT_PREF.getBoolean("vsync_in_zink", true);
+        PREF_VSYNC_IN_ZINK = DEFAULT_PREF.getBoolean("vsync_in_zink", false);
 
         String argLwjglLibname = "-Dorg.lwjgl.opengl.libname=";
         for (String arg : JREUtils.parseJavaArguments(PREF_CUSTOM_JAVA_ARGS)) {
@@ -157,10 +182,13 @@ public class LauncherPreferences {
     ///
     /// Some devices are shipped with a ridiculously high resolution, which can cause performance issues
     /// This function will try to find a resolution that is good enough for the device
+    /// The internal render target is intentionally capped a bit below 1080p, as on mobile the
+    /// GPU is almost always the bottleneck: shading fewer pixels is the cheapest way to keep a
+    /// high and stable frame rate without changing the visible UI.
     private static int findBestResolution(Context context, boolean isDevicePowerful) {
         DisplayMetrics metrics = context.getResources().getDisplayMetrics();
         int minSide = Math.min(metrics.widthPixels, metrics.heightPixels);
-        int targetSide = isDevicePowerful ? 1080 : 720;
+        int targetSide = isDevicePowerful ? 900 : 720;
         if (minSide <= targetSide) return 100; // No need to scale down
 
         float ratio = (100f * targetSide / minSide);

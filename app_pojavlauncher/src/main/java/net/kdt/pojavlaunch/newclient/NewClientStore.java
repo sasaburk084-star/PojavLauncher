@@ -90,7 +90,52 @@ public final class NewClientStore {
                 .remove("user_name")
                 .remove("user_admin")
                 .remove("accounts_enc")
+                .remove("active_account")
+                .remove("hidden_accounts")
                 .apply();
+    }
+
+    /* ---------------------- активный / скрытые ники ---------------------- */
+
+    /** Ник, выбранный как активный в менеджере аккаунтов. */
+    public static String activeAccount(Context c) {
+        return prefs(c).getString("active_account", "");
+    }
+
+    public static void setActiveAccount(Context c, String name) {
+        prefs(c).edit().putString("active_account", name == null ? "" : name).apply();
+    }
+
+    private static java.util.Set<String> hiddenAccounts(Context c) {
+        java.util.Set<String> s = prefs(c).getStringSet("hidden_accounts", null);
+        return s == null ? new java.util.HashSet<>() : new java.util.HashSet<>(s);
+    }
+
+    public static boolean isHidden(Context c, String name) {
+        return name != null && hiddenAccounts(c).contains(name);
+    }
+
+    /** Скрыть ник из списка лаунчера (серверный аккаунт не трогается). */
+    public static void hideAccount(Context c, String name) {
+        if (name == null || name.isEmpty()) return;
+        java.util.Set<String> s = hiddenAccounts(c);
+        s.add(name);
+        prefs(c).edit().putStringSet("hidden_accounts", s).apply();
+        if (name.equals(activeAccount(c))) setActiveAccount(c, "");
+    }
+
+    public static void unhideAccount(Context c, String name) {
+        java.util.Set<String> s = hiddenAccounts(c);
+        if (s.remove(name)) prefs(c).edit().putStringSet("hidden_accounts", s).apply();
+    }
+
+    /** Кэш аккаунтов без скрытых ников — то, что показываем в лаунчере. */
+    public static List<Account> visibleAccounts(Context c) {
+        List<Account> out = new ArrayList<>();
+        for (Account a : accounts(c)) {
+            if (!isHidden(c, a.name)) out.add(a);
+        }
+        return out;
     }
 
     /* ---------------------- кэш списка аккаунтов ---------------------- */
@@ -228,4 +273,46 @@ public final class NewClientStore {
     public static String updNotes(Context c) { return prefs(c).getString("upd_notes", ""); }
     public static String updUrl(Context c) { return prefs(c).getString("upd_url", ""); }
     public static String updSha256(Context c) { return prefs(c).getString("upd_sha256", ""); }
+
+    /* --------------- обновление КЛИЕНТСКОЙ сборки (не APK) --------------- */
+
+    /** Код установленной клиентской сборки (по умолчанию — встроенный в APK). */
+    public static int installedClientCode(Context c) {
+        return prefs(c).getInt("client_code", NewClientConfig.CLIENT_VERSION_CODE);
+    }
+
+    public static void setInstalledClientCode(Context c, int code) {
+        prefs(c).edit().putInt("client_code", code).apply();
+    }
+
+    /** Сохранить «известную обязательную» версию клиента. */
+    public static void saveRequiredClientUpdate(Context c, String version, int code, String notes,
+                                                String url, String sha1, boolean force) {
+        prefs(c).edit()
+                .putString("cupd_version", version == null ? "" : version)
+                .putInt("cupd_code", code)
+                .putString("cupd_notes", notes == null ? "" : notes)
+                .putString("cupd_url", url == null ? "" : url)
+                .putString("cupd_sha1", sha1 == null ? "" : sha1)
+                .putBoolean("cupd_force", force)
+                .apply();
+    }
+
+    public static void clearRequiredClientUpdate(Context c) {
+        prefs(c).edit()
+                .remove("cupd_version").remove("cupd_code").remove("cupd_notes")
+                .remove("cupd_url").remove("cupd_sha1").remove("cupd_force")
+                .apply();
+    }
+
+    public static boolean hasRequiredClientUpdate(Context c) {
+        return prefs(c).getBoolean("cupd_force", false)
+                && prefs(c).getInt("cupd_code", 0) > installedClientCode(c);
+    }
+
+    public static String cupdVersion(Context c) { return prefs(c).getString("cupd_version", ""); }
+    public static int cupdCode(Context c) { return prefs(c).getInt("cupd_code", 0); }
+    public static String cupdNotes(Context c) { return prefs(c).getString("cupd_notes", ""); }
+    public static String cupdUrl(Context c) { return prefs(c).getString("cupd_url", ""); }
+    public static String cupdSha1(Context c) { return prefs(c).getString("cupd_sha1", ""); }
 }

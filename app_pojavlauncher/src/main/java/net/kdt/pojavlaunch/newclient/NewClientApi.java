@@ -62,6 +62,13 @@ public final class NewClientApi {
         return get("/api/app/latest");
     }
 
+    /* ---------------------- версия КЛИЕНТА (Minecraft-бандла) ---------------------- */
+
+    /** GET /api/client/latest?code=<код установленной клиентской сборки>. */
+    public static JSONObject clientLatest(int currentCode) throws Exception {
+        return get("/api/client/latest?code=" + currentCode);
+    }
+
     /* ---------------------- аккаунты ---------------------- */
 
     /** Список аккаунтов/ников пользователя. */

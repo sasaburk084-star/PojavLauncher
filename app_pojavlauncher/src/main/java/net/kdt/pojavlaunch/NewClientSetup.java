@@ -4,13 +4,17 @@ import android.content.Context;
 import android.util.Log;
 
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.utils.GameLanguageUtils;
 
+import java.io.File;
 import java.io.IOException;
 
 /** First-run setup for the NewClient launcher: profile, Fabric, mods, defaults. */
 public final class NewClientSetup {
     public static final String PROFILE_KEY = "b6f2b1a8-7c1e-4f3a-9d2e-5a4c8e7f1b20";
-    public static final String FABRIC_VERSION_ID = "fabric-loader-0.20.1-1.21.4";
+    /** Базовая версия Minecraft, на которой стоит клиент. */
+    public static final String BASE_VERSION_ID = "1.21.4";
+    public static final String FABRIC_VERSION_ID = "fabric-loader-0.20.1-" + BASE_VERSION_ID;
     public static final String LAUNCHER_URL = "https://newclient-api.gggazsell.workers.dev/app/update";
     public static final String TELEGRAM_URL = "https://t.me/NEWERCLIENTI_BOT";
 
@@ -27,13 +31,20 @@ public final class NewClientSetup {
             Tools.copyAssetFile(ctx, "newclient/fabric-version.json",
                     Tools.DIR_HOME_VERSION + "/" + FABRIC_VERSION_ID,
                     FABRIC_VERSION_ID + ".json", false);
-            Tools.copyAssetFile(ctx, "newclient/mods/newclient-mod.jar",
-                    Tools.DIR_GAME_NEW + "/mods", "newclient-mod.jar", true);
-            Tools.copyAssetFile(ctx, "newclient/mods/baritone-api-fabric-1.13.1.jar",
-                    Tools.DIR_GAME_NEW + "/mods", "baritone-api-fabric-1.13.1.jar", true);
+            /* Only refresh the bundled mods when the APK ships a different build.
+               Re-copying several MB on every start was a measurable startup cost. */
+            Tools.copyAssetFileIfDifferent(ctx, "newclient/mods/newclient-mod.jar",
+                    Tools.DIR_GAME_NEW + "/mods", "newclient-mod.jar");
+            Tools.copyAssetFileIfDifferent(ctx, "newclient/mods/baritone-api-fabric-1.13.1.jar",
+                    Tools.DIR_GAME_NEW + "/mods", "baritone-api-fabric-1.13.1.jar");
         } catch (IOException e) {
             Log.e("NewClientSetup", "Failed to install NewClient assets", e);
         }
+        try {
+            /* Автонастройка языка: при установке ставим русский. При последующих
+               запусках язык управляется настройкой лаунчера (see GameLanguageUtils). */
+            GameLanguageUtils.applyInstallLanguage(ctx, new File(Tools.DIR_GAME_NEW));
+        } catch (Exception ignored) { /* язык — не критично для запуска */ }
         try {
             /* Одноразово возвращаем старую раскладку, если установлен UI-вариант.
                Пользовательскую раскладку (другой SHA-1) не трогаем. */
@@ -52,5 +63,21 @@ public final class NewClientSetup {
                         .apply();
             }
         } catch (Exception ignored) { /* prefs not ready */ }
+
+        /* One-time migration: users who installed an earlier build keep the old, untuned
+           profile JVM arguments. Replace them only if they are still exactly the legacy
+           default, so any user customisation is preserved. */
+        try {
+            java.io.File profilesFile = new java.io.File(Tools.GAME_PROFILES_FILE);
+            if (profilesFile.isFile()) {
+                String content = Tools.read(profilesFile.getAbsolutePath());
+                final String legacyArgs = "\"-Xmx2048m -XX:+UseG1GC\"";
+                if (content.contains(legacyArgs)) {
+                    content = content.replace(legacyArgs,
+                            "\"" + LauncherPreferences.DEFAULT_JVM_ARGS + "\"");
+                    Tools.write(profilesFile.getAbsolutePath(), content);
+                }
+            }
+        } catch (Exception ignored) { /* profile file not ready */ }
     }
 }

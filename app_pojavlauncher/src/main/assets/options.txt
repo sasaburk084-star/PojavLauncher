@@ -5,7 +5,7 @@ gamma:0.5070422
 saturation:0.0
 renderDistance:4
 guiScale:2
-particles:0
+particles:2
 bobView:false
 anaglyph3d:false
 advancedOpengl:false
@@ -17,7 +17,7 @@ ao:0
 clouds:false
 resourcePacks:[]
 lastServer:
-lang:en_US
+lang:ru_RU
 chatVisibility:0
 chatColors:true
 chatLinks:true
@@ -94,3 +94,11 @@ soundCategory_hostile:1.0
 soundCategory_neutral:1.0
 soundCategory_player:1.0
 soundCategory_ambient:1.0
+graphicsMode:0
+simulationDistance:5
+entityDistanceScaling:0.5
+entityShadows:false
+biomeBlendRadius:0
+fovEffectScale:0.0
+screenEffectScale:0.0
+darknessEffectScale:0.0
