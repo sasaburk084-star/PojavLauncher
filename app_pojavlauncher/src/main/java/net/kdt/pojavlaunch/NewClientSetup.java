@@ -40,7 +40,8 @@ public final class NewClientSetup {
             /* Запоминаем версию клиентской сборки из APK, чтобы лаунчер не качал
                тот же мод повторно как «обновление клиента». */
             try {
-                NewClientStore.setInstalledClientCode(ctx, NewClientConfig.CLIENT_VERSION_CODE);
+                net.kdt.pojavlaunch.newclient.NewClientStore.setInstalledClientCode(ctx,
+                        net.kdt.pojavlaunch.newclient.NewClientConfig.CLIENT_VERSION_CODE);
             } catch (Throwable ignored) {
             }
         } catch (IOException e) {
