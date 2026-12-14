@@ -61,8 +61,30 @@ public final class GameAccountBridge {
                     + ",\"ts\":" + System.currentTimeMillis() + "}";
             writeFile(new File(dir, "launcher.json"), launcherJson);
             writeLicense(ctx, dir);
+            writeDeepSeek(ctx, dir);
         } catch (Throwable t) {
             Log.w("NewClientBridge", "account bridge failed", t);
+        }
+    }
+
+    /** Файл для мода: сессия DeepSeek (или удаление файла, если не подключён). */
+    private static void writeDeepSeek(Context ctx, File dir) {
+        try {
+            File f = new File(dir, "deepseek.json");
+            if (!NewClientStore.isDeepSeekLinked(ctx)) {
+                if (f.exists()) f.delete();
+                return;
+            }
+            org.json.JSONObject o = new org.json.JSONObject();
+            o.put("token", NewClientStore.DeepSeekToken(ctx));
+            o.put("cookie", NewClientStore.DeepSeekCookie(ctx));
+            o.put("ua", NewClientStore.DeepSeekUserAgent(ctx));
+            o.put("hifDliq", NewClientStore.DeepSeekHifDliq(ctx));
+            o.put("hifLeim", NewClientStore.DeepSeekHifLeim(ctx));
+            o.put("clientVersion", NewClientStore.DeepSeekClientVersion(ctx));
+            writeFile(f, o.toString());
+        } catch (Throwable t) {
+            Log.w("NewClientBridge", "deepseek.json", t);
         }
     }
 

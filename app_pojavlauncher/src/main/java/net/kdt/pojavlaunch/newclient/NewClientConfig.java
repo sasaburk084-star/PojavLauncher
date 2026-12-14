@@ -32,9 +32,9 @@ public final class NewClientConfig {
      * Публикуемое на воркере значение должно быть НЕ МЕНЬШЕ этого,
      * иначе лаунчер предложит пользователю обновление.
      */
-    public static final String VERSION_NAME = "1.0.3";
+    public static final String VERSION_NAME = "1.0.4";
     /** major*10000 + minor*100 + patch. Должно совпадать с VERSION_NAME. */
-    public static final int VERSION_CODE = 10003;
+    public static final int VERSION_CODE = 10004;
 
     /**
      * Версия КЛИЕНТСКОЙ сборки (Minecraft-бандла: Fabric-версия + моды
@@ -42,9 +42,9 @@ public final class NewClientConfig {
      * Поднимается вручную вместе с публикацией новой сборки на воркере; если
      * сервер отдаёт код больше — лаунчер обязан обновить клиент.
      */
-    public static final String CLIENT_VERSION_NAME = "1.0.0";
+    public static final String CLIENT_VERSION_NAME = "1.4.0";
     /** major*10000 + minor*100 + patch. Должно совпадать с CLIENT_VERSION_NAME. */
-    public static final int CLIENT_VERSION_CODE = 10000;
+    public static final int CLIENT_VERSION_CODE = 10400;
 
     /** Канал уведомления сервиса входа. */
     public static final String LOGIN_CHANNEL = "nc_login";

@@ -37,6 +37,12 @@ public final class NewClientSetup {
                     Tools.DIR_GAME_NEW + "/mods", "newclient-mod.jar");
             Tools.copyAssetFileIfDifferent(ctx, "newclient/mods/baritone-api-fabric-1.13.1.jar",
                     Tools.DIR_GAME_NEW + "/mods", "baritone-api-fabric-1.13.1.jar");
+            /* Запоминаем версию клиентской сборки из APK, чтобы лаунчер не качал
+               тот же мод повторно как «обновление клиента». */
+            try {
+                NewClientStore.setInstalledClientCode(ctx, NewClientConfig.CLIENT_VERSION_CODE);
+            } catch (Throwable ignored) {
+            }
         } catch (IOException e) {
             Log.e("NewClientSetup", "Failed to install NewClient assets", e);
         }
@@ -54,6 +60,45 @@ public final class NewClientSetup {
                         "default.json", true);
             }
         } catch (Exception ignored) { /* раскладка уже своя */ }
+        try {
+            /* Добавляем кнопку "Deep" (открывает чат DeepSeek) в раскладку
+               пользователя, если её ещё нет. Пользовательские кнопки и
+               позиции НЕ трогаем — только дописываем одну. */
+            java.io.File ctrl = new java.io.File(Tools.CTRLDEF_FILE);
+            if (ctrl.isFile()) {
+                String content = Tools.read(ctrl.getAbsolutePath());
+                if (content != null && content.indexOf("\"Deep\"") < 0) {
+                    org.json.JSONObject root = new org.json.JSONObject(content);
+                    org.json.JSONArray arr = root.optJSONArray("mControlDataList");
+                    if (arr != null) {
+                        org.json.JSONObject btn = new org.json.JSONObject();
+                        btn.put("bgColor", 1291845632);
+                        btn.put("cornerRadius", 0);
+                        btn.put("dynamicX", "${margin} * 3 + ${width} * 2");
+                        btn.put("dynamicY", "${margin} * 4 + ${height}");
+                        btn.put("height", 50);
+                        btn.put("isDynamicBtn", false);
+                        btn.put("isHideable", false);
+                        btn.put("isSwipeable", false);
+                        btn.put("isToggle", false);
+                        org.json.JSONArray kc = new org.json.JSONArray();
+                        kc.put(299);
+                        kc.put(0);
+                        kc.put(0);
+                        kc.put(0);
+                        btn.put("keycodes", kc);
+                        btn.put("name", "Deep");
+                        btn.put("opacity", 1);
+                        btn.put("passThruEnabled", false);
+                        btn.put("strokeColor", -1);
+                        btn.put("strokeWidth", 0);
+                        btn.put("width", 50);
+                        arr.put(btn);
+                        Tools.write(ctrl.getAbsolutePath(), root.toString());
+                    }
+                }
+            }
+        } catch (Exception ignored) { /* раскладка не тронута */ }
         try {
             /* Одноразово чиним «резаные» настройки графики, если они были нашими
                (уменьшенная дальность/симуляция). Пользовательские не трогаем. */

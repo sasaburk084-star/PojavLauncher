@@ -2,17 +2,24 @@ package net.kdt.pojavlaunch.prefs.screens;
 
 
 import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
 import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.newclient.DeepSeekLoginActivity;
+import net.kdt.pojavlaunch.newclient.NewClientApi;
+import net.kdt.pojavlaunch.newclient.NewClientStore;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 /**
@@ -31,6 +38,54 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
     public void onCreatePreferences(Bundle b, String str) {
         addPreferencesFromResource(R.xml.pref_main);
         setupNotificationRequestPreference();
+        setupDeepSeekPreferences();
+    }
+
+    /** «Переключить» и «Удалить подключение» для аккаунта DeepSeek. */
+    private void setupDeepSeekPreferences() {
+        Preference switchPref = findPreference("nc_deepseek_switch");
+        if (switchPref != null) {
+            switchPref.setOnPreferenceClickListener(preference -> {
+                try {
+                    startActivity(new Intent(requireContext(), DeepSeekLoginActivity.class));
+                } catch (Throwable t) {
+                    Toast.makeText(getContext(), R.string.nc_deepseek_overlay_needed,
+                            Toast.LENGTH_LONG).show();
+                }
+                return true;
+            });
+        }
+
+        Preference unlinkPref = findPreference("nc_deepseek_unlink");
+        if (unlinkPref != null) {
+            unlinkPref.setOnPreferenceClickListener(preference -> {
+                confirmDeepSeekUnlink();
+                return true;
+            });
+        }
+    }
+
+    private void confirmDeepSeekUnlink() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.nc_deepseek_unlink_confirm_title)
+                .setMessage(R.string.nc_deepseek_unlink_confirm_msg)
+                .setPositiveButton(R.string.nc_deepseek_delete_all, (d, w) -> {
+                    final Context ctx = requireContext().getApplicationContext();
+                    final String webToken = NewClientStore.token(ctx);
+                    NewClientStore.clearDeepSeek(ctx);
+                    Toast.makeText(getContext(), R.string.nc_deepseek_unlinked_toast,
+                            Toast.LENGTH_SHORT).show();
+                    if (webToken != null && !webToken.isEmpty()) {
+                        new Thread(() -> {
+                            try {
+                                NewClientApi.deepseekClear(webToken);
+                            } catch (Throwable ignored) {
+                            }
+                        }, "nc-deepseek-clear").start();
+                    }
+                })
+                .setNegativeButton(R.string.nc_cancel, null)
+                .show();
     }
 
     private void setupNotificationRequestPreference() {

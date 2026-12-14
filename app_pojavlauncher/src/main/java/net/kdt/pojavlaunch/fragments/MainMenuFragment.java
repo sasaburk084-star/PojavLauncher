@@ -5,7 +5,9 @@ import static net.kdt.pojavlaunch.Tools.shareLog;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -15,6 +17,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -24,6 +28,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
+import net.kdt.pojavlaunch.newclient.DeepSeekLoginActivity;
 import net.kdt.pojavlaunch.newclient.LinkAccountActivity;
 import net.kdt.pojavlaunch.newclient.NewClientAccountsActivity;
 import net.kdt.pojavlaunch.newclient.NewClientApi;
@@ -53,6 +58,14 @@ public class MainMenuFragment extends Fragment {
     private TextView mEmptyView;
     private TextView mAddLabel;
     private Button mLogoutButton;
+
+    private TextView mDeepSeekLabel;
+    private ImageView mDeepSeekMark;
+    private boolean mDeepSeekAwaitOverlay = false;
+
+    private final ActivityResultLauncher<Intent> mDeepSeekLoginLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+                    result -> renderDeepSeek());
 
     public MainMenuFragment() {
         super(R.layout.fragment_launcher);
@@ -90,14 +103,103 @@ public class MainMenuFragment extends Fragment {
         if (profileButton != null) profileButton.setOnClickListener(v -> Tools.swapFragment(
                 requireActivity(), ProfileEditorFragment.class, ProfileEditorFragment.TAG, null));
 
+        // ---- DeepSeek account (WebView login, data for the client mod) ----
+        mDeepSeekLabel = view.findViewById(R.id.nc_deepseek_label);
+        mDeepSeekMark = view.findViewById(R.id.nc_deepseek_mark);
+        View deepSeekRow = view.findViewById(R.id.nc_deepseek_row);
+        if (deepSeekRow != null) {
+            deepSeekRow.setOnClickListener(v -> onDeepSeekClick());
+            deepSeekRow.setOnLongClickListener(v -> {
+                confirmDeepSeekDelete();
+                return true;
+            });
+        }
+
         renderAccountManager();
+        renderDeepSeek();
     }
 
     @Override
     public void onResume() {
         super.onResume();
         renderAccountManager();
+        renderDeepSeek();
+        if (mDeepSeekAwaitOverlay) {
+            mDeepSeekAwaitOverlay = false;
+            if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(requireContext())) {
+                launchDeepSeekLogin();
+            }
+        }
         if (NewClientStore.isLinked(requireContext())) syncAccounts(false);
+    }
+
+    /* ======================= DeepSeek account ======================= */
+
+    /** Кнопка «Подключить DeepSeek»: при отсутствии разрешения на наложения
+     *  сначала отправляем в настройки, иначе открываем WebView-логин. */
+    private void onDeepSeekClick() {
+        final Context ctx = requireContext();
+        if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(ctx)) {
+            mDeepSeekAwaitOverlay = true;
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + ctx.getPackageName())));
+            } catch (Throwable t) {
+                mDeepSeekAwaitOverlay = false;
+                Toast.makeText(ctx, R.string.nc_deepseek_overlay_needed, Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
+        launchDeepSeekLogin();
+    }
+
+    private void launchDeepSeekLogin() {
+        try {
+            mDeepSeekLoginLauncher.launch(new Intent(requireContext(), DeepSeekLoginActivity.class));
+        } catch (Throwable t) {
+            Toast.makeText(requireContext(),
+                    getString(R.string.nc_deepseek_error, String.valueOf(t.getMessage())),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Долгое нажатие — предложить удалить подключение DeepSeek. */
+    private void confirmDeepSeekDelete() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.nc_deepseek_unlink_confirm_title)
+                .setMessage(R.string.nc_deepseek_unlink_confirm_msg)
+                .setPositiveButton(R.string.nc_deepseek_delete_all, (d, w) -> deleteDeepSeek())
+                .setNegativeButton(R.string.nc_cancel, null)
+                .show();
+    }
+
+    private void deleteDeepSeek() {
+        final Context ctx = requireContext();
+        final String webToken = NewClientStore.token(ctx.getApplicationContext());
+        NewClientStore.clearDeepSeek(ctx);
+        renderDeepSeek();
+        Toast.makeText(ctx, R.string.nc_deepseek_unlinked_toast, Toast.LENGTH_SHORT).show();
+        if (webToken != null && !webToken.isEmpty()) {
+            new Thread(() -> {
+                try {
+                    NewClientApi.deepseekClear(webToken);
+                } catch (Throwable ignored) {
+                }
+            }, "nc-deepseek-clear").start();
+        }
+    }
+
+    /** Обновить строку DeepSeek (подпись + галочка). */
+    private void renderDeepSeek() {
+        if (getView() == null || !isAdded()) return;
+        boolean linked = NewClientStore.isDeepSeekLinked(requireContext());
+        if (mDeepSeekLabel != null) {
+            mDeepSeekLabel.setText(linked
+                    ? R.string.nc_deepseek_connected : R.string.nc_deepseek_connect);
+        }
+        if (mDeepSeekMark != null) {
+            mDeepSeekMark.setVisibility(linked ? View.VISIBLE : View.INVISIBLE);
+        }
     }
 
     /* ======================= account manager ======================= */

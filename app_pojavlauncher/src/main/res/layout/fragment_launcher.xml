@@ -196,6 +196,46 @@
                 android:layout_marginTop="@dimen/_10sdp"
                 android:text="@string/nc_profile_button" />
 
+            <!-- DeepSeek: WebView-логин, данные для клиентского мода -->
+            <LinearLayout
+                android:id="@+id/nc_deepseek_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:background="@drawable/nc_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="@dimen/_12sdp">
+
+                <ImageView
+                    android:layout_width="@dimen/_20sdp"
+                    android:layout_height="@dimen/_20sdp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/nc_icon_globe" />
+
+                <TextView
+                    android:id="@+id/nc_deepseek_label"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_10sdp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/noto_sans_bold"
+                    android:text="@string/nc_deepseek_connect"
+                    android:textColor="@color/nc_text"
+                    android:textSize="@dimen/_13ssp" />
+
+                <ImageView
+                    android:id="@+id/nc_deepseek_mark"
+                    android:layout_width="@dimen/_20sdp"
+                    android:layout_height="@dimen/_20sdp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/nc_icon_check"
+                    android:visibility="invisible"
+                    tools:visibility="visible" />
+            </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
 

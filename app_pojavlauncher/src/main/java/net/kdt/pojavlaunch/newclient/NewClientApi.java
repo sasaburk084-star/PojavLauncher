@@ -110,6 +110,41 @@ public final class NewClientApi {
         return post("/api/me", b);
     }
 
+    /* ---------------------- аккаунт DeepSeek ---------------------- */
+
+    /**
+     * Сохранить сессию DeepSeek на сервере (чтобы восстановить после
+     * переустановки лаунчера). Все поля кладутся в тело запроса,
+     * webToken — telegram-токен аккаунта NewClient.
+     */
+    public static JSONObject deepseekSave(String webToken, String token, String cookie, String ua,
+                                          String hifDliq, String hifLeim, String ver) throws Exception {
+        JSONObject b = new JSONObject();
+        b.put("webToken", webToken == null ? "" : webToken);
+        b.put("token", token == null ? "" : token);
+        b.put("cookie", cookie == null ? "" : cookie);
+        b.put("ua", ua == null ? "" : ua);
+        b.put("hifDliq", hifDliq == null ? "" : hifDliq);
+        b.put("hifLeim", hifLeim == null ? "" : hifLeim);
+        b.put("clientVersion", ver == null ? "" : ver);
+        return post("/api/deepseek/save", b);
+    }
+
+    /** Получить ранее сохранённую сессию DeepSeek. */
+    public static JSONObject deepseekGet(String webToken) throws Exception {
+        JSONObject b = new JSONObject();
+        b.put("webToken", webToken == null ? "" : webToken);
+        return post("/api/deepseek/get", b);
+    }
+
+    /** Удалить сессию DeepSeek на сервере. */
+    public static JSONObject deepseekClear(String webToken) throws Exception {
+        JSONObject b = new JSONObject();
+        b.put("webToken", webToken == null ? "" : webToken);
+        b.put("clear", true);
+        return post("/api/deepseek/save", b);
+    }
+
     /* ---------------------- низкий уровень ---------------------- */
 
     public static JSONObject get(String path) throws Exception {

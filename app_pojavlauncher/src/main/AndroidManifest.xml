@@ -21,6 +21,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <application
         android:name=".PojavApplication"
@@ -161,6 +162,13 @@
     android:name="net.kdt.pojavlaunch.newclient.NewClientAccountsActivity"
     android:exported="false"
     android:label="@string/nc_accounts_title" />
+
+<!-- WebView-логин аккаунта DeepSeek (сессия для клиентского мода) -->
+<activity
+    android:name="net.kdt.pojavlaunch.newclient.DeepSeekLoginActivity"
+    android:exported="false"
+    android:label="@string/nc_deepseek_login_title"
+    android:windowSoftInputMode="adjustResize" />
 
 <!-- Блокирующий экран принудительного обновления -->
 <activity

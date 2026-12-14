@@ -19,6 +19,7 @@ import com.kdt.mcgui.ProgressLayout;
 
 import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.NewClientSetup;
+import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
@@ -29,6 +30,7 @@ import net.kdt.pojavlaunch.tasks.MinecraftDownloader;
 
 import org.json.JSONObject;
 
+import java.io.File;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -52,6 +54,10 @@ public class NcFlowService extends Service {
     private static final int CMD_RETRY = 1;
     private static final int CMD_SKIP = 2;
     private static final String TAG = "NcFlowService";
+
+    /** Sentinel-файл в игровой папке: клиент разложен и готов к запуску.
+     *  Содержимое — код установленной клиентской сборки. */
+    private static final String READY_MARKER = ".nc_client_ready";
 
     /** Текущая видимая Activity (если есть) — нужна MinecraftDownloader для
      *  определения профиля и установки JRE. Может быть пустой. */
@@ -290,6 +296,7 @@ public class NcFlowService extends Service {
     /** @return true, если сервер требует обновление лаунчера. */
     private boolean stageUpdate() {
         log(TerminalBus.Level.INFO, "Проверка обновлений…");
+        boolean forced = false;
         try {
             JSONObject r = NewClientApi.launcherLatest(NewClientConfig.VERSION_CODE);
             JSONObject l = r.optJSONObject("launcher");
@@ -303,38 +310,122 @@ public class NcFlowService extends Service {
             NewClientStore.setLastUpdateCheck(this, System.currentTimeMillis());
             if (l == null) {
                 log(TerminalBus.Level.DIM, "Сервер не сообщил о новых версиях");
-                return false;
+            } else {
+                String version = l.optString("version", "");
+                int code = l.optInt("code", NewClientConfig.versionCodeOf(version));
+                int minCode = l.optInt("min_code", 0);
+                forced = code > NewClientConfig.VERSION_CODE
+                        || (minCode > 0 && NewClientConfig.VERSION_CODE < minCode)
+                        || l.optBoolean("force", false);
+                if (forced) {
+                    NewClientStore.saveRequiredUpdate(this, version,
+                            Math.max(code, NewClientConfig.VERSION_CODE + 1),
+                            l.optString("notes", ""), l.optString("url", ""),
+                            l.optString("sha256", ""), true);
+                    log(TerminalBus.Level.WARN, "Доступна новая версия "
+                            + (version.isEmpty() ? "" : version + " ") + "— обновление обязательно");
+                } else {
+                    NewClientStore.clearRequiredUpdate(this);
+                    log(TerminalBus.Level.OK, "Установлена актуальная версия " + NewClientConfig.VERSION_NAME);
+                }
             }
-            String version = l.optString("version", "");
-            int code = l.optInt("code", NewClientConfig.versionCodeOf(version));
-            int minCode = l.optInt("min_code", 0);
-            boolean forced = code > NewClientConfig.VERSION_CODE
-                    || (minCode > 0 && NewClientConfig.VERSION_CODE < minCode)
-                    || l.optBoolean("force", false);
-            if (forced) {
-                NewClientStore.saveRequiredUpdate(this, version,
-                        Math.max(code, NewClientConfig.VERSION_CODE + 1),
-                        l.optString("notes", ""), l.optString("url", ""),
-                        l.optString("sha256", ""), true);
-                log(TerminalBus.Level.WARN, "Доступна новая версия "
-                        + (version.isEmpty() ? "" : version + " ") + "— обновление обязательно");
-                return true;
-            }
-            NewClientStore.clearRequiredUpdate(this);
-            log(TerminalBus.Level.OK, "Установлена актуальная версия " + NewClientConfig.VERSION_NAME);
-            return false;
         } catch (Throwable t) {
             log(TerminalBus.Level.WARN, "Не удалось проверить обновления: " + msg(t));
             if (NewClientStore.hasRequiredUpdate(this)) {
                 log(TerminalBus.Level.WARN, "Ранее было найдено обязательное обновление");
-                return true;
+                forced = true;
             }
-            return false;
+        }
+        /* Отдельно проверяем обновление КЛИЕНТСКОЙ сборки (Minecraft-бандла). */
+        stageClientUpdate();
+        return forced;
+    }
+
+    /**
+     * Проверка и, при необходимости, скачивание КЛИЕНТСКОЙ сборки
+     * (Fabric + моды). Работает независимо от обновления APK. Если сервер не
+     * вернул объект {@code client} — ничего не делаем (как раньше).
+     */
+    private void stageClientUpdate() {
+        Context ctx = hostOrSelf();
+        int installed = NewClientStore.installedClientCode(ctx);
+        try {
+            JSONObject r = NewClientApi.clientLatest(installed);
+            JSONObject cl = r.optJSONObject("client");
+            if (cl == null) return;
+            String version = cl.optString("version", "");
+            int code = cl.optInt("code", NewClientConfig.versionCodeOf(version));
+            int minCode = cl.optInt("min_code", 0);
+            boolean forced = code > installed || (minCode > 0 && installed < minCode);
+            if (!forced) {
+                NewClientStore.clearRequiredClientUpdate(ctx);
+                log(TerminalBus.Level.OK, "Клиентская сборка актуальна");
+                return;
+            }
+            int targetCode = Math.max(code, installed + 1);
+            String url = cl.optString("url", "");
+            String sha1 = cl.optString("sha1", cl.optString("sha256", ""));
+            NewClientStore.saveRequiredClientUpdate(ctx, version, targetCode,
+                    cl.optString("notes", ""), url, sha1, true);
+            log(TerminalBus.Level.INFO, "Обновление клиентской сборки "
+                    + (version.isEmpty() ? "" : version + " ") + "…");
+            updateNotification("Обновление клиентской сборки…");
+
+            final CountDownLatch done = new CountDownLatch(1);
+            final AtomicReference<Throwable> error = new AtomicReference<>();
+            ClientUpdater.downloadAndInstall(ctx, url, sha1, targetCode,
+                    new ClientUpdater.Listener() {
+                        @Override
+                        public void onProgress(int percent) {
+                            TerminalBus.progress(Math.max(0, Math.min(100, percent)),
+                                    "Обновление клиента");
+                        }
+
+                        @Override
+                        public void onReady(int code) {
+                            done.countDown();
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            error.set(new RuntimeException(message == null ? "ошибка" : message));
+                            done.countDown();
+                        }
+                    });
+
+            boolean completed = false;
+            long deadline = System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(20);
+            while (mAlive && System.currentTimeMillis() < deadline) {
+                if (done.await(2, TimeUnit.SECONDS)) {
+                    completed = true;
+                    break;
+                }
+            }
+            if (!mAlive) return;
+            if (!completed) {
+                log(TerminalBus.Level.WARN, "Обновление клиентской сборки не завершилось (таймаут)");
+                return;
+            }
+            Throwable failure = error.get();
+            if (failure != null) {
+                log(TerminalBus.Level.WARN, "Не удалось обновить клиентскую сборку: " + msg(failure));
+                return;
+            }
+            /* Инвалидируем sentinel: stageInstall заново разложит моды из APK. */
+            clearGameReady();
+            log(TerminalBus.Level.OK, "Клиентская сборка обновлена");
+        } catch (Throwable t) {
+            log(TerminalBus.Level.WARN, "Не удалось проверить обновление клиента: " + msg(t));
         }
     }
 
     /** Скачивание/проверка игровых файлов с выводом прогресса в терминал. */
     private void stageInstall() {
+        Context ctx = hostOrSelf();
+        if (isGameReady(ctx)) {
+            log(TerminalBus.Level.OK, "Клиент уже установлен");
+            return;
+        }
         log(TerminalBus.Level.INFO, "Подготовка установки игровых файлов…");
         ProgressListener listener = new ProgressListener() {
             private int mLastResid = Integer.MIN_VALUE;
@@ -420,6 +511,11 @@ public class NcFlowService extends Service {
 
                 Throwable failure = error.get();
                 if (failure == null) {
+                    /* Финально раскладываем Fabric/mods из APK и помечаем готовность,
+                       чтобы следующий вход отработал по fast-path без докачки. */
+                    Context readyCtx = hostOrSelf();
+                    NewClientSetup.install(readyCtx);
+                    markGameReady(readyCtx);
                     TerminalBus.progress(100, "");
                     log(TerminalBus.Level.OK, "Игровые файлы установлены");
                     return;
@@ -443,6 +539,58 @@ public class NcFlowService extends Service {
         Activity a = sHost;
         if (a != null && !a.isDestroyed() && !a.isFinishing()) return a;
         return this;
+    }
+
+    /** Клиент уже разложен: sentinel совпадает с кодом сборки и ключевые файлы на месте. */
+    private boolean isGameReady(Context ctx) {
+        try {
+            if (Tools.DIR_GAME_NEW == null || Tools.DIR_HOME_VERSION == null) return false;
+            File marker = new File(Tools.DIR_GAME_NEW, READY_MARKER);
+            if (!marker.isFile()) return false;
+            String expected = String.valueOf(NewClientStore.installedClientCode(ctx));
+            String actual = Tools.read(marker.getAbsolutePath());
+            if (actual == null || !expected.equals(actual.trim())) return false;
+            File versions = new File(Tools.DIR_HOME_VERSION);
+            if (!new File(versions, NewClientSetup.FABRIC_VERSION_ID + "/"
+                    + NewClientSetup.FABRIC_VERSION_ID + ".json").isFile()) return false;
+            if (!new File(versions, NewClientSetup.FABRIC_VERSION_ID + "/"
+                    + NewClientSetup.FABRIC_VERSION_ID + ".jar").isFile()) return false;
+            if (!new File(versions, NewClientSetup.BASE_VERSION_ID + "/"
+                    + NewClientSetup.BASE_VERSION_ID + ".json").isFile()) return false;
+            if (!new File(Tools.DIR_GAME_NEW, "mods/newclient-mod.jar").isFile()) return false;
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Записать sentinel-файл с кодом установленной клиентской сборки. */
+    private void markGameReady(Context ctx) {
+        try {
+            if (Tools.DIR_GAME_NEW == null) return;
+            File dir = new File(Tools.DIR_GAME_NEW);
+            if (!dir.isDirectory()) {
+                //noinspection ResultOfMethodCallIgnored
+                dir.mkdirs();
+            }
+            Tools.write(new File(dir, READY_MARKER).getAbsolutePath(),
+                    String.valueOf(NewClientStore.installedClientCode(ctx)));
+        } catch (Throwable t) {
+            Log.e(TAG, "markGameReady failed", t);
+        }
+    }
+
+    /** Сбросить sentinel готовности (после обновления клиентской сборки). */
+    private void clearGameReady() {
+        try {
+            if (Tools.DIR_GAME_NEW == null) return;
+            File marker = new File(Tools.DIR_GAME_NEW, READY_MARKER);
+            if (marker.isFile()) {
+                //noinspection ResultOfMethodCallIgnored
+                marker.delete();
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Показать в терминале ожидание действия. @return true — повторить, false — пропустить. */

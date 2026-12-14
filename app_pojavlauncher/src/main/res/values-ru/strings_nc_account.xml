@@ -28,4 +28,27 @@
     <string name="nc_update_button">Обновить</string>
     <string name="nc_update_forced_note">Обновление обязательно — продолжить без него нельзя.</string>
     <string name="nc_update_failed">Не удалось проверить обновления</string>
+
+    <!-- NewClient: аккаунт DeepSeek (WebView-логин, данные для мода) -->
+    <string name="nc_deepseek_section">Аккаунт DeepSeek</string>
+    <string name="nc_deepseek_connect">Подключить DeepSeek</string>
+    <string name="nc_deepseek_connected">DeepSeek подключён</string>
+    <string name="nc_deepseek_switch">Переключить аккаунт DeepSeek</string>
+    <string name="nc_deepseek_switch_summary">Войти в другой аккаунт DeepSeek через веб-страницу.</string>
+    <string name="nc_deepseek_unlink">Удалить подключение DeepSeek</string>
+    <string name="nc_deepseek_unlink_summary">Отвязать DeepSeek и удалить сохранённую сессию.</string>
+    <string name="nc_deepseek_login_title">Подключение DeepSeek</string>
+    <string name="nc_deepseek_login_desc">Войдите в аккаунт DeepSeek на сайте. Лаунчер сохранит сессию, чтобы клиентский мод работал без повторного входа.</string>
+    <string name="nc_deepseek_status_wait">Войдите в аккаунт DeepSeek</string>
+    <string name="nc_deepseek_checking">Проверяю вход…</string>
+    <string name="nc_deepseek_connect_button">Я вошёл — подключить</string>
+    <string name="nc_deepseek_done">Готово</string>
+    <string name="nc_deepseek_not_found">Вход пока не найден. Войдите на сайте и нажмите «Я вошёл — подключить».</string>
+    <string name="nc_deepseek_connected_toast">Аккаунт DeepSeek подключён</string>
+    <string name="nc_deepseek_unlink_confirm_title">Удалить подключение DeepSeek?</string>
+    <string name="nc_deepseek_unlink_confirm_msg">Локальная сессия DeepSeek будет удалена. Telegram-аккаунт и Minecraft-аккаунт останутся на месте.</string>
+    <string name="nc_deepseek_unlinked_toast">Подключение DeepSeek удалено</string>
+    <string name="nc_deepseek_delete_all">Удалить всё</string>
+    <string name="nc_deepseek_overlay_needed">Разрешите наложение поверх других окон, чтобы войти в DeepSeek.</string>
+    <string name="nc_deepseek_error">Ошибка DeepSeek: %1$s</string>
 </resources>

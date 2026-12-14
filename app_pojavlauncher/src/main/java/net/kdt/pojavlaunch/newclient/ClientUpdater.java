@@ -139,6 +139,23 @@ public final class ClientUpdater {
     public static void downloadAndInstall(final Activity activity, final String url,
                                           final String sha1, final int targetCode,
                                           final Listener listener) {
+        downloadAndInstall((Context) activity, url, sha1, targetCode, listener);
+    }
+
+    /**
+     * То же самое, но принимает любой {@link Context} (сервис/приложение), а не
+     * только {@link Activity} — чтобы фоновый флоу мог обновлять клиент без UI.
+     * Блокирующая логика вынесена сюда и переиспользуется обеими перегрузками.
+     */
+    public static void downloadAndInstall(final Context ctx, final String url,
+                                          final String sha1, final int targetCode,
+                                          final Listener listener) {
+        if (ctx == null) {
+            if (listener != null) listener.onError("Нет контекста для установки клиента");
+            return;
+        }
+        final Context app = ctx.getApplicationContext() != null
+                ? ctx.getApplicationContext() : ctx;
         new Thread(() -> {
             File zipFile = null;
             try {
@@ -167,8 +184,8 @@ public final class ClientUpdater {
                 });
 
                 extractBundle(targetZip, new File(Tools.DIR_GAME_NEW));
-                NewClientStore.setInstalledClientCode(activity.getApplicationContext(), targetCode);
-                NewClientStore.clearRequiredClientUpdate(activity.getApplicationContext());
+                NewClientStore.setInstalledClientCode(app, targetCode);
+                NewClientStore.clearRequiredClientUpdate(app);
                 listener.onProgress(100);
                 listener.onReady(targetCode);
             } catch (Throwable t) {

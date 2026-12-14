@@ -102,7 +102,113 @@ public final class NewClientStore {
                 .remove("accounts_enc")
                 .remove("active_account")
                 .remove("hidden_accounts")
+                .remove("ds_token_enc")
+                .remove("ds_cookie_enc")
+                .remove("ds_ua_enc")
+                .remove("ds_hifdliq_enc")
+                .remove("ds_hifleim_enc")
+                .remove("ds_ver_enc")
+                .remove("ds_linked")
                 .apply();
+    }
+
+    /* ---------------------- аккаунт DeepSeek (для мода) ---------------------- */
+
+    /**
+     * Подключён ли аккаунт DeepSeek. Это отдельная от Telegram
+     * авторизация: сессия берётся из WebView-логина и прокидывается
+     * клиентскому моду через {@code config/newclient/deepseek.json}.
+     */
+    public static boolean isDeepSeekLinked(Context c) {
+        return prefs(c).getBoolean("ds_linked", false) && !DeepSeekToken(c).isEmpty();
+    }
+
+    /** Bearer-токен DeepSeek (пустая строка — не подключён). */
+    public static String DeepSeekToken(Context c) {
+        return NewClientSecureStore.decrypt(prefs(c).getString("ds_token_enc", ""));
+    }
+
+    public static void setDeepSeekToken(Context c, String v) {
+        prefs(c).edit()
+                .putString("ds_token_enc", NewClientSecureStore.encrypt(nz(v)))
+                .putBoolean("ds_linked", v != null && !v.isEmpty())
+                .apply();
+    }
+
+    /** Cookie-строка сессии chat.deepseek.com. */
+    public static String DeepSeekCookie(Context c) {
+        return NewClientSecureStore.decrypt(prefs(c).getString("ds_cookie_enc", ""));
+    }
+
+    public static void setDeepSeekCookie(Context c, String v) {
+        prefs(c).edit().putString("ds_cookie_enc", NewClientSecureStore.encrypt(nz(v))).apply();
+    }
+
+    /** User-Agent, с которым получена сессия. */
+    public static String DeepSeekUserAgent(Context c) {
+        return NewClientSecureStore.decrypt(prefs(c).getString("ds_ua_enc", ""));
+    }
+
+    public static void setDeepSeekUserAgent(Context c, String v) {
+        prefs(c).edit().putString("ds_ua_enc", NewClientSecureStore.encrypt(nz(v))).apply();
+    }
+
+    /** Заголовок x-hif-dliq из запросов веб-клиента. */
+    public static String DeepSeekHifDliq(Context c) {
+        return NewClientSecureStore.decrypt(prefs(c).getString("ds_hifdliq_enc", ""));
+    }
+
+    public static void setDeepSeekHifDliq(Context c, String v) {
+        prefs(c).edit().putString("ds_hifdliq_enc", NewClientSecureStore.encrypt(nz(v))).apply();
+    }
+
+    /** Заголовок x-hif-leim из запросов веб-клиента. */
+    public static String DeepSeekHifLeim(Context c) {
+        return NewClientSecureStore.decrypt(prefs(c).getString("ds_hifleim_enc", ""));
+    }
+
+    public static void setDeepSeekHifLeim(Context c, String v) {
+        prefs(c).edit().putString("ds_hifleim_enc", NewClientSecureStore.encrypt(nz(v))).apply();
+    }
+
+    /** Заголовок x-client-version из запросов веб-клиента. */
+    public static String DeepSeekClientVersion(Context c) {
+        return NewClientSecureStore.decrypt(prefs(c).getString("ds_ver_enc", ""));
+    }
+
+    public static void setDeepSeekClientVersion(Context c, String v) {
+        prefs(c).edit().putString("ds_ver_enc", NewClientSecureStore.encrypt(nz(v))).apply();
+    }
+
+    /** Сохранить всю сессию DeepSeek сразу (WebView-логин). */
+    public static void saveDeepSeek(Context c, String token, String cookie, String ua,
+                                    String hifDliq, String hifLeim, String ver) {
+        prefs(c).edit()
+                .putString("ds_token_enc", NewClientSecureStore.encrypt(nz(token)))
+                .putString("ds_cookie_enc", NewClientSecureStore.encrypt(nz(cookie)))
+                .putString("ds_ua_enc", NewClientSecureStore.encrypt(nz(ua)))
+                .putString("ds_hifdliq_enc", NewClientSecureStore.encrypt(nz(hifDliq)))
+                .putString("ds_hifleim_enc", NewClientSecureStore.encrypt(nz(hifLeim)))
+                .putString("ds_ver_enc", NewClientSecureStore.encrypt(nz(ver)))
+                .putBoolean("ds_linked", token != null && !token.isEmpty())
+                .apply();
+    }
+
+    /** Отвязать только аккаунт DeepSeek (Telegram/Minecraft не трогаются). */
+    public static void clearDeepSeek(Context c) {
+        prefs(c).edit()
+                .remove("ds_token_enc")
+                .remove("ds_cookie_enc")
+                .remove("ds_ua_enc")
+                .remove("ds_hifdliq_enc")
+                .remove("ds_hifleim_enc")
+                .remove("ds_ver_enc")
+                .remove("ds_linked")
+                .apply();
+    }
+
+    private static String nz(String s) {
+        return s == null ? "" : s;
     }
 
     /* ---------------------- активный / скрытые ники ---------------------- */

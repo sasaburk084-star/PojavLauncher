@@ -75,6 +75,20 @@
         android:key="notification_permission_request"
         />
 
+    <PreferenceCategory
+        android:title="@string/nc_deepseek_section">
+
+        <Preference
+            android:key="nc_deepseek_switch"
+            android:title="@string/nc_deepseek_switch"
+            android:summary="@string/nc_deepseek_switch_summary" />
+
+        <Preference
+            android:key="nc_deepseek_unlink"
+            android:title="@string/nc_deepseek_unlink"
+            android:summary="@string/nc_deepseek_unlink_summary" />
+    </PreferenceCategory>
+
 
 
 

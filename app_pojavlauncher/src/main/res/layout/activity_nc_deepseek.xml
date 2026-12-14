@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Экран «Подключить DeepSeek» (WebView-логин, стиль NewClient).
+  Самостоятельный layout: использует только стандартные view и ресурсы NC.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/nc_bg_gradient"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/_16sdp"
+    android:paddingTop="@dimen/_14sdp"
+    android:paddingEnd="@dimen/_16sdp"
+    android:paddingBottom="@dimen/_14sdp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/noto_sans_bold"
+        android:text="@string/nc_brand"
+        android:textColor="@color/nc_cyan"
+        android:textSize="@dimen/_18ssp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:fontFamily="@font/noto_sans_bold"
+        android:text="@string/nc_deepseek_login_title"
+        android:textColor="@color/nc_text"
+        android:textSize="@dimen/_20ssp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:text="@string/nc_deepseek_login_desc"
+        android:textColor="@color/nc_text_dim"
+        android:textSize="@dimen/_12ssp" />
+
+    <TextView
+        android:id="@+id/nc_deepseek_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:text="@string/nc_deepseek_status_wait"
+        android:textColor="@color/nc_text_dim"
+        android:textSize="@dimen/_13ssp" />
+
+    <ProgressBar
+        android:id="@+id/nc_deepseek_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_3sdp"
+        android:layout_marginTop="@dimen/_8sdp"
+        android:indeterminate="false"
+        android:max="100"
+        android:progress="0"
+        android:progressTint="@color/nc_cyan"
+        android:progressBackgroundTint="@android:color/transparent" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/_12sdp"
+        android:layout_weight="1"
+        android:background="@drawable/nc_panel"
+        android:padding="@dimen/_2sdp">
+
+        <WebView
+            android:id="@+id/nc_deepseek_webview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+    <Button
+        android:id="@+id/nc_deepseek_action"
+        style="@style/NC.PrimaryButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_12sdp"
+        android:text="@string/nc_deepseek_connect_button"
+        tools:ignore="MissingDefaultResource" />
+
+    <Button
+        android:id="@+id/nc_deepseek_cancel"
+        style="@style/NC.GhostButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_8sdp"
+        android:text="@string/nc_cancel" />
+</LinearLayout>
