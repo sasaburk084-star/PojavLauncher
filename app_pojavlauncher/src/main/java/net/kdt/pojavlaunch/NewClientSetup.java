@@ -33,16 +33,20 @@ public final class NewClientSetup {
                     FABRIC_VERSION_ID + ".json", false);
             /* Only refresh the bundled mods when the APK ships a different build.
                Re-copying several MB on every start was a measurable startup cost. */
-            Tools.copyAssetFileIfDifferent(ctx, "newclient/mods/newclient-mod.jar",
-                    Tools.DIR_GAME_NEW + "/mods", "newclient-mod.jar");
             Tools.copyAssetFileIfDifferent(ctx, "newclient/mods/baritone-api-fabric-1.13.1.jar",
                     Tools.DIR_GAME_NEW + "/mods", "baritone-api-fabric-1.13.1.jar");
-            /* Запоминаем версию клиентской сборки из APK, чтобы лаунчер не качал
-               тот же мод повторно как «обновление клиента». */
-            try {
-                net.kdt.pojavlaunch.newclient.NewClientStore.setInstalledClientCode(ctx,
-                        net.kdt.pojavlaunch.newclient.NewClientConfig.CLIENT_VERSION_CODE);
-            } catch (Throwable ignored) {
+            /* Мод: не понижаем версию. Копируем мод из APK только если он новее
+               уже установленного, и тогда фиксируем код клиентской сборки. */
+            String installedMod = installedModVersion();
+            if (installedMod.isEmpty()
+                    || cmpVer(installedMod, net.kdt.pojavlaunch.newclient.NewClientConfig.CLIENT_VERSION_NAME) < 0) {
+                Tools.copyAssetFile(ctx, "newclient/mods/newclient-mod.jar",
+                        Tools.DIR_GAME_NEW + "/mods", "newclient-mod.jar", true);
+                try {
+                    net.kdt.pojavlaunch.newclient.NewClientStore.setInstalledClientCode(ctx,
+                            net.kdt.pojavlaunch.newclient.NewClientConfig.CLIENT_VERSION_CODE);
+                } catch (Throwable ignored) {
+                }
             }
         } catch (IOException e) {
             Log.e("NewClientSetup", "Failed to install NewClient assets", e);
@@ -136,5 +140,44 @@ public final class NewClientSetup {
                 }
             }
         } catch (Exception ignored) { /* profile file not ready */ }
+    }
+
+    /** Версия установленного мода NewClient (из fabric.mod.json) или "". */
+    private static String installedModVersion() {
+        try {
+            java.io.File f = new java.io.File(
+                    new java.io.File(Tools.DIR_GAME_NEW, "mods"), "newclient-mod.jar");
+            if (!f.isFile()) return "";
+            java.util.zip.ZipFile z = new java.util.zip.ZipFile(f);
+            try {
+                java.util.zip.ZipEntry e = z.getEntry("fabric.mod.json");
+                if (e == null) return "";
+                java.io.InputStream in = z.getInputStream(e);
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] b = new byte[4096];
+                int n;
+                while ((n = in.read(b)) > 0 && out.size() < 262144) out.write(b, 0, n);
+                org.json.JSONObject o = new org.json.JSONObject(out.toString("UTF-8"));
+                return o.optString("version", "");
+            } finally {
+                z.close();
+            }
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** Сравнение версий вида 1.4.1 > 1.4.0. Возвращает -1 / 0 / 1. */
+    private static int cmpVer(String a, String b) {
+        String[] pa = String.valueOf(a).split("[^0-9]+");
+        String[] pb = String.valueOf(b).split("[^0-9]+");
+        int n = Math.max(pa.length, pb.length);
+        for (int i = 0; i < n; i++) {
+            int x = i < pa.length && !pa[i].isEmpty() ? Integer.parseInt(pa[i]) : 0;
+            int y = i < pb.length && !pb[i].isEmpty() ? Integer.parseInt(pb[i]) : 0;
+            if (x < y) return -1;
+            if (x > y) return 1;
+        }
+        return 0;
     }
 }
