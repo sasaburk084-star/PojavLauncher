@@ -140,6 +140,52 @@ public final class NewClientSetup {
                 }
             }
         } catch (Exception ignored) { /* profile file not ready */ }
+        ensureProfile(ctx);
+    }
+
+    /**
+     * Гарантирует, что в launcher_profiles.json есть наш профиль NewClient с
+     * правильной версией Fabric и что выбран именно он. Это убирает
+     * необходимость заходить в «Настройки → Профиль → Сохранить» перед
+     * запуском: кнопка «Играть» всегда находит готовый профиль.
+     */
+    public static void ensureProfile(Context ctx) {
+        try {
+            java.io.File f = new java.io.File(Tools.GAME_PROFILES_FILE);
+            org.json.JSONObject root;
+            if (f.isFile()) {
+                String s = Tools.read(f.getAbsolutePath());
+                root = (s == null || s.trim().isEmpty())
+                        ? new org.json.JSONObject() : new org.json.JSONObject(s);
+            } else {
+                root = new org.json.JSONObject();
+            }
+            org.json.JSONObject profiles = root.optJSONObject("profiles");
+            if (profiles == null) {
+                profiles = new org.json.JSONObject();
+                root.put("profiles", profiles);
+            }
+            org.json.JSONObject p = profiles.optJSONObject(PROFILE_KEY);
+            if (p == null) {
+                p = new org.json.JSONObject();
+                profiles.put(PROFILE_KEY, p);
+            }
+            p.put("name", "NewClient");
+            p.put("type", "custom");
+            /* Версия клиента фиксирована: пользователь не выбирает её вручную. */
+            p.put("lastVersionId", FABRIC_VERSION_ID);
+            String args = p.optString("javaArgs", "");
+            if (args.isEmpty() || args.contains("-Xmx2048m")) {
+                p.put("javaArgs", LauncherPreferences.DEFAULT_JVM_ARGS);
+            }
+            root.put("selectedProfile", PROFILE_KEY);
+            Tools.write(f.getAbsolutePath(), root.toString());
+            LauncherPreferences.DEFAULT_PREF.edit()
+                    .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, PROFILE_KEY)
+                    .apply();
+        } catch (Throwable t) {
+            Log.e("NewClientSetup", "ensureProfile failed", t);
+        }
     }
 
     /** Версия установленного мода NewClient (из fabric.mod.json) или "". */

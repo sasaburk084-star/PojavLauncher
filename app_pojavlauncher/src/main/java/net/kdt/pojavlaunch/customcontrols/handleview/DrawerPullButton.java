@@ -20,7 +20,8 @@ public class DrawerPullButton extends View {
     private VectorDrawableCompat mDrawable;
 
     private void init(){
-        mDrawable = VectorDrawableCompat.create(getContext().getResources(), R.drawable.ic_sharp_settings_24, null);
+        /* NewClient: вместо шестерёнки Pojav — своя иконка меню. */
+        mDrawable = VectorDrawableCompat.create(getContext().getResources(), R.drawable.nc_icon_ingame_menu, null);
         setAlpha(0.33f);
         mBackgroundPaint.setColor(Color.BLACK);
     }

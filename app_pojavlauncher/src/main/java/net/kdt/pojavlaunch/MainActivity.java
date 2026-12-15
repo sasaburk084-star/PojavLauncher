@@ -157,7 +157,27 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         bindValues();
         mControlLayout.setMenuListener(this);
 
-        mDrawerPullButton.setOnClickListener(v -> onClickedMenu());
+        /* NewClient: кнопка сверху открывает МЕНЮ NEWCLIENT (Right Shift),
+           а не выдвижной ящик Pojav. В редакторе раскладки — как раньше. */
+        mDrawerPullButton.setOnClickListener(v -> {
+            if (isInEditor) {
+                onClickedMenu();
+                return;
+            }
+            try {
+                CallbackBridge.sendKeycode(LwjglGlfwKeycode.GLFW_KEY_RIGHT_SHIFT,
+                        '\0', 0, 0, true);
+                mDrawerPullButton.postDelayed(() -> {
+                    try {
+                        CallbackBridge.sendKeycode(LwjglGlfwKeycode.GLFW_KEY_RIGHT_SHIFT,
+                                '\0', 0, 0, false);
+                    } catch (Throwable ignored) {
+                    }
+                }, 180L);
+            } catch (Throwable t) {
+                onClickedMenu();
+            }
+        });
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
 
         try {

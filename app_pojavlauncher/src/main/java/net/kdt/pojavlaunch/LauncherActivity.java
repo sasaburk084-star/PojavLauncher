@@ -108,6 +108,11 @@ public class LauncherActivity extends BaseActivity {
             return false;
         }
 
+        /* Профиль чиним/создаём автоматически: без похода в настройки. */
+        NewClientSetup.ensureProfile(this);
+        LauncherProfiles.mainProfileJson = null;
+        LauncherProfiles.load();
+
         String selectedProfile = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE,"");
         if (LauncherProfiles.mainProfileJson == null || !LauncherProfiles.mainProfileJson.profiles.containsKey(selectedProfile)){
             Toast.makeText(this, R.string.error_no_version, Toast.LENGTH_LONG).show();

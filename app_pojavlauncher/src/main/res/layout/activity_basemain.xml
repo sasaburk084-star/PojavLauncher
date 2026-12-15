@@ -46,7 +46,7 @@
 				android:background="@android:color/darker_gray"
 				android:ems="10"
 				android:imeOptions="flagNoFullscreen|flagNoExtractUi|flagNoPersonalizedLearning|actionDone"
-				android:inputType="textFilter|textImeMultiLine|textAutoComplete|textAutoCorrect"
+				android:inputType="textFilter|textImeMultiLine|textNoSuggestions"
 				tools:ignore="TouchTargetSizeCheck" />
 
 			<net.kdt.pojavlaunch.customcontrols.handleview.DrawerPullButton

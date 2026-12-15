@@ -67,10 +67,22 @@ public class TestStorageActivity extends Activity {
         AsyncAssetManager.unpackSingleFiles(this);
         NewClientSetup.install(this);
 
-        // NewClient: сначала показываем терминальный флоу (подключение + установка),
-        // а он уже переходит на главный экран лаунчера.
-        Intent intent = new Intent(this,
-                net.kdt.pojavlaunch.newclient.TerminalActivity.class);
+        /* NewClient: если аккаунт уже подключён и клиент разложен, сразу
+           открываем лаунчер — без терминала и повторной установки. Терминал
+           остаётся только для первого запуска/входа. */
+        boolean ready = false;
+        try {
+            boolean marker = new java.io.File(Tools.DIR_GAME_NEW,
+                    ".nc_client_ready").isFile();
+            boolean modReady = net.kdt.pojavlaunch.newclient.NewClientStore
+                    .installedClientCode(this) > 0;
+            ready = net.kdt.pojavlaunch.newclient.NewClientStore.isLinked(this)
+                    && (marker || modReady);
+        } catch (Throwable ignored) {
+        }
+        Intent intent = new Intent(this, ready
+                ? LauncherActivity.class
+                : net.kdt.pojavlaunch.newclient.TerminalActivity.class);
         startActivity(intent);
         finish();
     }

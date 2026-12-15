@@ -19,7 +19,17 @@ import net.kdt.pojavlaunch.R;
  * This class is intended for sending characters used in chat via the virtual keyboard
  */
 public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText {
-    public static final String TEXT_FILLER = "                              ";
+    /* Braille blank (\u2800) — невидимый символ, который клавиатура не
+       воспринимает как слово и не пытается «исправить». Раньше здесь были
+       обычные пробелы: Gboard на пробеле заменял слово, а TextWatcher слал
+       в игру backspace за каждый заменённый символ — набранный текст
+       стирался. */
+    public static final String TEXT_FILLER;
+    static {
+        StringBuilder b = new StringBuilder(30);
+        for (int i = 0; i < 30; i++) b.append('\u2800');
+        TEXT_FILLER = b.toString();
+    }
     public TouchCharInput(@NonNull Context context) {
         this(context, null);
     }
