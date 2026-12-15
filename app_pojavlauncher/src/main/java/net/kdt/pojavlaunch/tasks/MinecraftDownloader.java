@@ -157,8 +157,12 @@ public class MinecraftDownloader {
         // Guard against division by zero if no task was ever scheduled.
         int progress = mTotalFileCount > 0 ? (int)((dlFileCounter * 100L) / mTotalFileCount) : 0;
         progress = clampPercent(progress);
+        /* Строка перевода ожидает (файлов/всего, МБ/с). Раньше сюда
+           передавался ещё и progress (int) лишним аргументом, из-за чего
+           long mTotalFileCount попадал в %.2f и лаунчер падал с
+           IllegalFormatConversionException прямо во время загрузки игры. */
         ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, progress,
-                R.string.newdl_downloading_game_files, progress, dlFileCounter,
+                R.string.newdl_downloading_game_files, dlFileCounter,
                 mTotalFileCount, speed);
     }
 

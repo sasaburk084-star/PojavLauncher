@@ -333,7 +333,7 @@
     <string name="newdl_starting">Čtení metadat hry…</string>
     <string name="newdl_downloading_metadata">Stahování metadat hry (%s)</string>
     <string name="newdl_downloading_game_files">Stahování hry… (%d/%d, %.2f MB)</string>
-    <string name="newdl_downloading_game_files_size">Stahování hry… (%.2f/%.2f MB, %.2f MB/s)</string>
+    <string name="newdl_downloading_game_files_size">Stahování hry… %1$d%% · %2$.1f / %3$.1f MB · zbývá %4$.1f MB · %5$.1f MB/s</string>
     <string name="cropper_title">Vyberte oblast oříznutí</string>
     <string name="cropper_lock_vertical">Zamknout svisle</string>
     <string name="cropper_lock_horizontal">Zamknout Vodorovně</string>

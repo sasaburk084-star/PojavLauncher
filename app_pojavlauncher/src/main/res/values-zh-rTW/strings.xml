@@ -333,7 +333,7 @@
     <string name="newdl_starting">正在讀取遊戲中繼資料……</string>
     <string name="newdl_downloading_metadata">正在下載遊戲中繼資料 (%s)</string>
     <string name="newdl_downloading_game_files">正在下載遊戲……（%d/%d, %.2f MB/秒）</string>
-    <string name="newdl_downloading_game_files_size">正在下載遊戲……（%.2f/%.2f MB, %.2f MB/秒）</string>
+    <string name="newdl_downloading_game_files_size">正在下載遊戲…… %1$d%% · %2$.1f / %3$.1f MB · 剩餘 %4$.1f MB · %5$.1f MB/秒</string>
     <string name="cropper_title">選擇圖片區域</string>
     <string name="cropper_lock_vertical">垂直鎖定</string>
     <string name="cropper_lock_horizontal">水平鎖定</string>

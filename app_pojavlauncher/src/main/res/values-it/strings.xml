@@ -334,7 +334,7 @@ se vuoi scaricare dalla sorgente ufficiale premi \"Passa al sito ufficiale"\ e r
     <string name="newdl_starting">Lettura metadati del gioco…</string>
     <string name="newdl_downloading_metadata">Download dei metadati di gioco (%s)</string>
     <string name="newdl_downloading_game_files">Download del gioco... (%d/%d, %.2f MB/s)</string>
-    <string name="newdl_downloading_game_files_size">Download del gioco... (%.2f/%.2f MB, %.2f MB/s)</string>
+    <string name="newdl_downloading_game_files_size">Download del gioco... %1$d%% · %2$.1f / %3$.1f MB · %4$.1f MB rimasti · %5$.1f MB/s</string>
     <string name="cropper_title">Selezionare la regione dell\'immagine</string>
     <string name="cropper_select_cancelled">Selezione annullata</string>
     <string name="execute_jar_failed_to_read_file">Impossibile leggere il file .jar</string>

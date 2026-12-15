@@ -336,7 +336,7 @@ Nếu bạn muốn sử dụng nguồn tải xuống chính thức, nhấn vào 
     <string name="newdl_starting">Đang đọc siêu dữ liệu trò chơi…</string>
     <string name="newdl_downloading_metadata">Đang tải xuống siêu dữ liệu trò chơi (%s)</string>
     <string name="newdl_downloading_game_files">Đang tải xuống trò chơi… (%d/%d, %.2f MB)</string>
-    <string name="newdl_downloading_game_files_size">Đang tải xuống trò chơi… (%.2f/%.2f MB, %.2f MB)</string>
+    <string name="newdl_downloading_game_files_size">Đang tải xuống trò chơi… %1$d%% · %2$.1f / %3$.1f MB · còn %4$.1f MB · %5$.1f MB/s</string>
     <string name="cropper_title">Chọn vùng hình ảnh</string>
     <string name="cropper_lock_vertical">Khóa trục dọc</string>
     <string name="cropper_lock_horizontal">Khóa trục ngang</string>

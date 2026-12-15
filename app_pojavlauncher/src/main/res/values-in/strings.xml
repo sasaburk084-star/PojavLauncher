@@ -333,7 +333,7 @@
     <string name="newdl_starting">Membaca metadata game…</string>
     <string name="newdl_downloading_metadata">Mendownload metadata game (%s)</string>
     <string name="newdl_downloading_game_files">Mendownload game... (%d/%d, %.2f MB/s)</string>
-    <string name="newdl_downloading_game_files_size">Mendownload game... (%.2f/%.2f MB, %.2f MB/s)</string>
+    <string name="newdl_downloading_game_files_size">Mendownload game... %1$d%% · %2$.1f / %3$.1f MB · sisa %4$.1f MB · %5$.1f MB/s</string>
     <string name="cropper_title">Pilih region gambar</string>
     <string name="cropper_lock_vertical">V. kunci</string>
     <string name="cropper_lock_horizontal">H. kunci</string>

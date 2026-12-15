@@ -333,7 +333,7 @@ Um die offizielle Download-Quelle zu verwenden, drücke \"Auf offizielle Seite u
     <string name="newdl_starting">Lese Spiel-Metadaten…</string>
     <string name="newdl_downloading_metadata">Lade Spiel-Metadaten herunter (%s)</string>
     <string name="newdl_downloading_game_files">Lade das Spiel herunter… (%d/%d, %.2f MB)</string>
-    <string name="newdl_downloading_game_files_size">Lade das Spiel herunter… (%.2f/%.2f MB, %.2f MB/s)</string>
+    <string name="newdl_downloading_game_files_size">Lade das Spiel herunter… %1$d%% · %2$.1f / %3$.1f MB · %4$.1f MB übrig · %5$.1f MB/s</string>
     <string name="cropper_title">Bildbereich auswählen</string>
     <string name="cropper_lock_vertical">Vertikaler Lock</string>
     <string name="cropper_lock_horizontal">Horizontaler Lock</string>

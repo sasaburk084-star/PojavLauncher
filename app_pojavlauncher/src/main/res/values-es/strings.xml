@@ -332,7 +332,7 @@
     <string name="newdl_starting">Leyendo metadatos…</string>
     <string name="newdl_downloading_metadata">Descargando metadatos del juego (%s)</string>
     <string name="newdl_downloading_game_files">Descargando el juego...(%d/%d,%.2f MB/s)</string>
-    <string name="newdl_downloading_game_files_size">Descargando el juego...(%.2f/%.2f MB, %.2f MB/s)</string>
+    <string name="newdl_downloading_game_files_size">Descargando el juego... %1$d%% · %2$.1f / %3$.1f MB · quedan %4$.1f MB · %5$.1f MB/s</string>
     <string name="cropper_title">Seleccione la región de la imagen</string>
     <string name="cropper_reset">Reiniciar</string>
     <string name="cropper_select_cancelled">Selección cancelada</string>
