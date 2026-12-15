@@ -112,6 +112,13 @@ public class LauncherActivity extends BaseActivity {
         NewClientSetup.ensureProfile(this);
         LauncherProfiles.mainProfileJson = null;
         LauncherProfiles.load();
+        /* Последняя проверка перед запуском: мод должен лежать в той папке,
+           с которой реально стартует игра (gameDir профиля может отличаться
+           от Tools.DIR_GAME_NEW — например, старая папка PojavLauncher). */
+        try {
+            NewClientSetup.ensureClientMod(this);
+        } catch (Throwable ignored) {
+        }
 
         String selectedProfile = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE,"");
         if (LauncherProfiles.mainProfileJson == null || !LauncherProfiles.mainProfileJson.profiles.containsKey(selectedProfile)){

@@ -394,7 +394,9 @@ public final class NewClientStore {
 
     /** Код установленной клиентской сборки (по умолчанию — встроенный в APK). */
     public static int installedClientCode(Context c) {
-        return prefs(c).getInt("client_code", NewClientConfig.CLIENT_VERSION_CODE);
+        /* 0, а не CLIENT_VERSION_CODE: иначе на чистой установке/после сбоя
+           копирования лаунчер считает старый мод актуальным и не обновляет. */
+        return prefs(c).getInt("client_code", 0);
     }
 
     public static void setInstalledClientCode(Context c, int code) {

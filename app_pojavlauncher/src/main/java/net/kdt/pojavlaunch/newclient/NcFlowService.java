@@ -556,7 +556,9 @@ public class NcFlowService extends Service {
                     + NewClientSetup.FABRIC_VERSION_ID + ".jar").isFile()) return false;
             if (!new File(versions, NewClientSetup.BASE_VERSION_ID + "/"
                     + NewClientSetup.BASE_VERSION_ID + ".json").isFile()) return false;
-            if (!new File(Tools.DIR_GAME_NEW, "mods/newclient-mod.jar").isFile()) return false;
+            File gameDir = NewClientSetup.gameDir(ctx);
+            if (gameDir == null) gameDir = new File(Tools.DIR_GAME_NEW);
+            if (!new File(gameDir, "mods/newclient-mod.jar").isFile()) return false;
             return true;
         } catch (Throwable t) {
             return false;
@@ -579,7 +581,9 @@ public class NcFlowService extends Service {
                     + NewClientSetup.FABRIC_VERSION_ID + ".jar").isFile()) return false;
             if (!new File(versions, NewClientSetup.BASE_VERSION_ID + "/"
                     + NewClientSetup.BASE_VERSION_ID + ".json").isFile()) return false;
-            if (!new File(Tools.DIR_GAME_NEW, "mods/newclient-mod.jar").isFile()) return false;
+            File gameDir = NewClientSetup.gameDir(ctx);
+            if (gameDir == null) gameDir = new File(Tools.DIR_GAME_NEW);
+            if (!new File(gameDir, "mods/newclient-mod.jar").isFile()) return false;
             return true;
         } catch (Throwable t) {
             return false;

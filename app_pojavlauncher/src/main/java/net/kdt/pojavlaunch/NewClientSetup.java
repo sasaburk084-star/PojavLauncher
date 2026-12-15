@@ -3,8 +3,12 @@ package net.kdt.pojavlaunch;
 import android.content.Context;
 import android.util.Log;
 
+import net.kdt.pojavlaunch.newclient.NewClientConfig;
+import net.kdt.pojavlaunch.newclient.NewClientStore;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.utils.GameLanguageUtils;
+import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
+import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,26 +39,20 @@ public final class NewClientSetup {
                Re-copying several MB on every start was a measurable startup cost. */
             Tools.copyAssetFileIfDifferent(ctx, "newclient/mods/baritone-api-fabric-1.13.1.jar",
                     Tools.DIR_GAME_NEW + "/mods", "baritone-api-fabric-1.13.1.jar");
-            /* Мод: не понижаем версию. Копируем мод из APK только если он новее
-               уже установленного, и тогда фиксируем код клиентской сборки. */
-            String installedMod = installedModVersion();
-            if (installedMod.isEmpty()
-                    || cmpVer(installedMod, net.kdt.pojavlaunch.newclient.NewClientConfig.CLIENT_VERSION_NAME) < 0) {
-                Tools.copyAssetFile(ctx, "newclient/mods/newclient-mod.jar",
-                        Tools.DIR_GAME_NEW + "/mods", "newclient-mod.jar", true);
-                try {
-                    net.kdt.pojavlaunch.newclient.NewClientStore.setInstalledClientCode(ctx,
-                            net.kdt.pojavlaunch.newclient.NewClientConfig.CLIENT_VERSION_CODE);
-                } catch (Throwable ignored) {
-                }
-            }
+            /* Профиль нужен до копирования мода: игра может использовать
+               собственный gameDir (в т.ч. старую папку PojavLauncher), и тогда
+               мод должен лежать именно там, а не только в .minecraft. */
+            ensureProfile(ctx);
+            ensureClientMod(ctx);
         } catch (IOException e) {
             Log.e("NewClientSetup", "Failed to install NewClient assets", e);
         }
         try {
             /* Автонастройка языка: при установке ставим русский. При последующих
                запусках язык управляется настройкой лаунчера (see GameLanguageUtils). */
-            GameLanguageUtils.applyInstallLanguage(ctx, new File(Tools.DIR_GAME_NEW));
+            File gd = gameDir(ctx);
+            GameLanguageUtils.applyInstallLanguage(ctx,
+                    gd == null ? new File(Tools.DIR_GAME_NEW) : gd);
         } catch (Exception ignored) { /* язык — не критично для запуска */ }
         try {
             /* Одноразово возвращаем старую раскладку, если установлен UI-вариант.
@@ -107,11 +105,18 @@ public final class NewClientSetup {
         try {
             /* Одноразово чиним «резаные» настройки графики, если они были нашими
                (уменьшенная дальность/симуляция). Пользовательские не трогаем. */
-            java.io.File opt = new java.io.File(new java.io.File(Tools.DIR_GAME_NEW), "options.txt");
+            File gd = gameDir(ctx);
+            if (gd == null) gd = new File(Tools.DIR_GAME_NEW);
+            if (!gd.getAbsolutePath().equals(Tools.DIR_GAME_NEW)) {
+                Tools.copyAssetFile(ctx, "options.txt", gd.getAbsolutePath(),
+                        "options.txt", false);
+            }
+            java.io.File opt = new java.io.File(gd, "options.txt");
             if (opt.isFile()) {
                 String oc = Tools.read(opt.getAbsolutePath());
                 if (oc != null && oc.contains("entityDistanceScaling:0.5")) {
-                    Tools.copyAssetFile(ctx, "options.txt", Tools.DIR_GAME_NEW, "options.txt", true);
+                    Tools.copyAssetFile(ctx, "options.txt", gd.getAbsolutePath(),
+                            "options.txt", true);
                 }
             }
         } catch (Exception ignored) { /* настройки уже свои */ }
@@ -188,13 +193,112 @@ public final class NewClientSetup {
         }
     }
 
-    /** Версия установленного мода NewClient (из fabric.mod.json) или "". */
-    private static String installedModVersion() {
+    /**
+     * Реальная игровая папка выбранного профиля. Игра запускается именно с
+     * {@link Tools#getGameDirPath(MinecraftProfile)}, поэтому мод и клиентский
+     * бандл должны обновляться там, а не только в {@code Tools.DIR_GAME_NEW}.
+     * У старых профилей gameDir мог остаться пустым/указывать на старую папку
+     * PojavLauncher — в этом и была причина, почему гейт видел мод 1.4.1.
+     */
+    public static File gameDir(Context ctx) {
         try {
-            java.io.File f = new java.io.File(
-                    new java.io.File(Tools.DIR_GAME_NEW, "mods"), "newclient-mod.jar");
-            if (!f.isFile()) return "";
-            java.util.zip.ZipFile z = new java.util.zip.ZipFile(f);
+            String key = LauncherPreferences.DEFAULT_PREF.getString(
+                    LauncherPreferences.PREF_KEY_CURRENT_PROFILE, PROFILE_KEY);
+            if (LauncherProfiles.mainProfileJson == null
+                    || LauncherProfiles.mainProfileJson.profiles == null
+                    || !LauncherProfiles.mainProfileJson.profiles.containsKey(key)) {
+                LauncherProfiles.mainProfileJson = null;
+                LauncherProfiles.load();
+            }
+            MinecraftProfile p = null;
+            if (LauncherProfiles.mainProfileJson != null
+                    && LauncherProfiles.mainProfileJson.profiles != null) {
+                p = LauncherProfiles.mainProfileJson.profiles.get(key);
+                if (p == null) {
+                    p = LauncherProfiles.mainProfileJson.profiles.get(PROFILE_KEY);
+                }
+            }
+            if (p != null) {
+                File dir = Tools.getGameDirPath(p);
+                if (dir != null) return dir;
+            }
+        } catch (Throwable t) {
+            Log.e("NewClientSetup", "gameDir resolution failed", t);
+        }
+        return Tools.DIR_GAME_NEW == null ? null : new File(Tools.DIR_GAME_NEW);
+    }
+
+    /**
+     * Копирует мод из APK в реальную игровую папку, если он там отсутствует
+     * или старше встроенного. Старые версионные jar'ы удаляются: если в mods
+     * лежат два NewClient, Fabric может загрузить устаревший.
+     */
+    public static void ensureClientMod(Context ctx) {
+        try {
+            ensureProfile(ctx);
+            File gd = gameDir(ctx);
+            if (gd == null) return;
+            File mods = new File(gd, "mods");
+            cleanupOldMods(mods);
+            String installed = installedModVersion(gd);
+            if (installed.isEmpty()
+                    || cmpVer(installed, NewClientConfig.CLIENT_VERSION_NAME) < 0) {
+                Tools.copyAssetFile(ctx, "newclient/mods/newclient-mod.jar",
+                        mods.getAbsolutePath(), "newclient-mod.jar", true);
+            }
+            /* Сохранённый код мог остаться от старой папки/сборки. Всегда
+               синхронизируем его с фактическим jar (0 — если копия не легла). */
+            String actualVersion = installedModVersion(gd);
+            NewClientStore.setInstalledClientCode(ctx, actualVersion.isEmpty() ? 0
+                    : NewClientConfig.versionCodeOf(actualVersion));
+            try {
+                Tools.copyAssetFileIfDifferent(ctx,
+                        "newclient/mods/baritone-api-fabric-1.13.1.jar",
+                        mods.getAbsolutePath(), "baritone-api-fabric-1.13.1.jar");
+            } catch (Throwable ignored) {
+            }
+        } catch (Throwable t) {
+            Log.e("NewClientSetup", "ensureClientMod failed", t);
+        }
+    }
+
+    /** Убрать старые копии мода с другими именами (newclient-1.4.1.jar и т.п.). */
+    private static void cleanupOldMods(File mods) {
+        if (mods == null || !mods.isDirectory()) return;
+        File[] files = mods.listFiles();
+        if (files == null) return;
+        for (File f : files) {
+            String name = f.getName().toLowerCase(java.util.Locale.ROOT);
+            if (name.endsWith(".jar") && name.startsWith("newclient")
+                    && !name.equals("newclient-mod.jar")) {
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            }
+        }
+    }
+
+    /** Версия установленного мода NewClient в реальной игровой папке или "". */
+    public static String installedModVersion(Context ctx) {
+        File gd = gameDir(ctx);
+        return gd == null ? "" : installedModVersion(gd);
+    }
+
+    /** Код фактически установленного мода (0, если его нет). */
+    public static int installedModCode(Context ctx) {
+        String v = installedModVersion(ctx);
+        return v.isEmpty() ? 0 : NewClientConfig.versionCodeOf(v);
+    }
+
+    private static String installedModVersion(File gameDir) {
+        if (gameDir == null) return "";
+        return modVersion(new File(new File(gameDir, "mods"), "newclient-mod.jar"));
+    }
+
+    /** Версия из fabric.mod.json конкретного jar'а или "". */
+    private static String modVersion(File jar) {
+        if (jar == null || !jar.isFile()) return "";
+        try {
+            java.util.zip.ZipFile z = new java.util.zip.ZipFile(jar);
             try {
                 java.util.zip.ZipEntry e = z.getEntry("fabric.mod.json");
                 if (e == null) return "";

@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import net.kdt.pojavlaunch.NewClientSetup;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
 import net.kdt.pojavlaunch.utils.FileUtils;
@@ -78,7 +79,10 @@ public final class ClientUpdater {
             boolean forced = false;
             String version = "", notes = "", url = "", sha1 = "";
             int code = 0;
-            final int my = NewClientStore.installedClientCode(app);
+            /* Решаем по фактическому jar в игровой папке, а не по сохранённому
+               коду: код мог остаться от старой папки/сборки и блокировал
+               обновление (гейт мода видел 1.4.1 при "установленном" 10402). */
+            final int my = NewClientSetup.installedModCode(app);
             try {
                 JSONObject cl = null;
                 try {
@@ -183,8 +187,23 @@ public final class ClientUpdater {
                     return null;
                 });
 
-                extractBundle(targetZip, new File(Tools.DIR_GAME_NEW));
-                NewClientStore.setInstalledClientCode(app, targetCode);
+                /* Бандл содержит только mods/newclient-mod.jar — кладём его
+                   в реальную игровую папку профиля (она может отличаться от
+                   Tools.DIR_GAME_NEW, например старая папка PojavLauncher). */
+                File gameDir = NewClientSetup.gameDir(app);
+                if (gameDir == null) gameDir = new File(Tools.DIR_GAME_NEW);
+                FileUtils.ensureDirectory(gameDir);
+                extractBundle(targetZip, gameDir);
+                /* Синхронизируем фактический jar: чистим старые копии и
+                   поднимаем код только если мод реально обновился. */
+                NewClientSetup.ensureClientMod(app);
+                int installed = NewClientSetup.installedModCode(app);
+                if (targetCode > 0 && installed < targetCode) {
+                    listener.onError("Клиент не обновился: установлена версия "
+                            + installed + ", нужна " + targetCode);
+                    return;
+                }
+                NewClientStore.setInstalledClientCode(app, Math.max(targetCode, installed));
                 NewClientStore.clearRequiredClientUpdate(app);
                 listener.onProgress(100);
                 listener.onReady(targetCode);
