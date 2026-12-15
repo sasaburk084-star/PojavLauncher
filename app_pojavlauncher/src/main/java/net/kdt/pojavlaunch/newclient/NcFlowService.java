@@ -541,6 +541,28 @@ public class NcFlowService extends Service {
         return this;
     }
 
+    /**
+     * Ключевые файлы клиента уже на месте (без требования sentinel-файла).
+     * Нужно для быстрого входа в лаунчер: если игра установлена, терминал
+     * не показываем даже после обновления APK/смены кода сборки.
+     */
+    public static boolean isClientInstalled(Context ctx) {
+        try {
+            if (Tools.DIR_GAME_NEW == null || Tools.DIR_HOME_VERSION == null) return false;
+            File versions = new File(Tools.DIR_HOME_VERSION);
+            if (!new File(versions, NewClientSetup.FABRIC_VERSION_ID + "/"
+                    + NewClientSetup.FABRIC_VERSION_ID + ".json").isFile()) return false;
+            if (!new File(versions, NewClientSetup.FABRIC_VERSION_ID + "/"
+                    + NewClientSetup.FABRIC_VERSION_ID + ".jar").isFile()) return false;
+            if (!new File(versions, NewClientSetup.BASE_VERSION_ID + "/"
+                    + NewClientSetup.BASE_VERSION_ID + ".json").isFile()) return false;
+            if (!new File(Tools.DIR_GAME_NEW, "mods/newclient-mod.jar").isFile()) return false;
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** Клиент уже разложен: sentinel совпадает с кодом сборки и ключевые файлы на месте. */
     private boolean isGameReady(Context ctx) {
         try {
