@@ -197,7 +197,23 @@ public final class NewClientSetup {
             if (args.isEmpty() || args.contains("-Xmx2048m")) {
                 p.put("javaArgs", LauncherPreferences.DEFAULT_JVM_ARGS);
             }
-            if (!keepCreate) {
+            /* Починка уже установленной сборки Create: раньше установщик писал
+               абсолютный gameDir, а Tools.getGameDirPath() трактует его как
+               относительный и приклеивает к DIR_GAME_HOME. Игра стартовала в
+               пустой папке без модов. */
+            org.json.JSONObject create = profiles.optJSONObject(CREATE_PROFILE_KEY);
+            if (create != null) {
+                String gd = create.optString("gameDir", "");
+                if (gd.isEmpty() || new java.io.File(gd).isAbsolute()) {
+                    create.put("gameDir", CREATE_GAME_DIR_NAME);
+                }
+                if (create.optString("lastVersionId", "").isEmpty()) {
+                    create.put("lastVersionId", CREATE_VERSION_ID);
+                }
+            }
+            if (keepCreate) {
+                root.put("selectedProfile", current);
+            } else {
                 root.put("selectedProfile", PROFILE_KEY);
             }
             Tools.write(f.getAbsolutePath(), root.toString());

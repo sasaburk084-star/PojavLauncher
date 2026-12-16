@@ -244,25 +244,51 @@ public final class CreatePackInstaller {
         File marker = new File(gameDir, NewClientSetup.CREATE_MARKER);
         boolean firstInstall = !marker.isFile();
 
-        File tempMods = new File(temp, "mods");
         File targetMods = new File(gameDir, "mods");
+        File targetConfig = new File(gameDir, "config");
+        File targetDefaultConfigs = new File(gameDir, "defaultconfigs");
+        File targetOptions = new File(gameDir, "options.txt");
+        File targetReadme = new File(gameDir, "README-CREATE.txt");
+        File tempMods = new File(temp, "mods");
+
+        if (firstInstall) {
+            FileUtils.ensureDirectory(targetMods);
+            FileUtils.ensureDirectory(targetConfig);
+        } else {
+            /* Чистое обновление пака: старые моды/конфиги/настройки удаляем,
+               чтобы не оставались несовместимые jar и хвосты. Миры (saves),
+               ресурспаки и установленная версия Fabric/Minecraft сохраняются. */
+            log(listener, LOG_WARN, "Обновление: удаляю старые моды и конфиги "
+                    + "(версия и миры сохраняются)…");
+            deleteRecursive(targetMods);
+            deleteRecursive(targetConfig);
+            deleteRecursive(targetDefaultConfigs);
+            deleteRecursive(targetOptions);
+            deleteRecursive(targetReadme);
+        }
         FileUtils.ensureDirectory(targetMods);
-        clearJars(targetMods);
         copyDirectory(tempMods, targetMods, true);
 
-        copyDirectory(new File(temp, "config"), new File(gameDir, "config"), true);
+        copyDirectory(new File(temp, "config"), targetConfig, true);
+        copyDirectory(new File(temp, "defaultconfigs"), targetDefaultConfigs, true);
         File packOptions = new File(temp, "options.txt");
-        File targetOptions = new File(gameDir, "options.txt");
         if (firstInstall || !targetOptions.isFile()) {
             copyFile(packOptions, targetOptions, true);
         }
-        copyFile(new File(temp, "README.txt"), new File(gameDir, "README-CREATE.txt"), true);
+        copyFile(new File(temp, "README.txt"), targetReadme, true);
 
         installVersionJson(temp, NewClientSetup.CREATE_VERSION_ID);
         installVersionJson(temp, NewClientSetup.CREATE_BASE_VERSION_ID);
 
         writeMarker(marker, packVersion);
-        log(listener, LOG_OK, "Моды и конфиги разложены в " + gameDir.getName());
+        int modCount = countJars(targetMods);
+        log(listener, LOG_OK, "Моды и конфиги разложены в " + gameDir.getName()
+                + " (модов: " + modCount + ")");
+        log(listener, LOG_DIM, "gameDir: " + gameDir.getAbsolutePath());
+        log(listener, LOG_DIM, "В профиле: gameDir=" + NewClientSetup.CREATE_GAME_DIR_NAME);
+        if (modCount == 0) {
+            throw new IOException("В архиве не найдено ни одного мода — установка отменена");
+        }
         progress(listener, 97, "Создание профиля");
 
         writeProfile(context, profileName, gameDir, packVersion);
@@ -270,6 +296,7 @@ public final class CreatePackInstaller {
         NewClientStore.setDeveloperMode(context, true);
         log(listener, LOG_OK, "Профиль «" + profileName + "» создан и выбран");
         log(listener, LOG_INFO, "Версия в настройках профиля разблокирована.");
+        log(listener, LOG_DIM, "Версия Fabric 1.20.1 и миры сохранены — заново не скачиваются.");
         log(listener, LOG_DIM, "Нажмите «Назад» и запустите игру кнопкой «Играть».");
 
         deleteRecursive(temp);
@@ -301,19 +328,20 @@ public final class CreatePackInstaller {
             profiles = new JSONObject();
             root.put("profiles", profiles);
         }
-        JSONObject p = profiles.optJSONObject(NewClientSetup.CREATE_PROFILE_KEY);
-        if (p == null) {
-            p = new JSONObject();
-            profiles.put(NewClientSetup.CREATE_PROFILE_KEY, p);
-        }
+        /* При обновлении старый профиль заменяется целиком: никаких старых
+           рендереров, аргументов и путей. Версия Minecraft/Fabric лежит в
+           versions/ и не удаляется. */
+        JSONObject p = new JSONObject();
+        profiles.put(NewClientSetup.CREATE_PROFILE_KEY, p);
         p.put("name", profileName);
         p.put("type", "custom");
         p.put("lastVersionId", NewClientSetup.CREATE_VERSION_ID);
-        p.put("gameDir", gameDir.getAbsolutePath());
-        String args = p.optString("javaArgs", "");
-        if (args.isEmpty()) {
-            p.put("javaArgs", LauncherPreferences.DEFAULT_JVM_ARGS);
-        }
+        /* gameDir в launcher_profiles.json должен быть ОТНОСИТЕЛЬНЫМ:
+           Tools.getGameDirPath() приклеивает его к DIR_GAME_HOME. Абсолютный
+           путь превращался в .../PojavLauncher/storage/.../create-1.20.1,
+           поэтому Fabric стартовал без модов. */
+        p.put("gameDir", NewClientSetup.CREATE_GAME_DIR_NAME);
+        p.put("javaArgs", LauncherPreferences.DEFAULT_JVM_ARGS);
         root.put("selectedProfile", NewClientSetup.CREATE_PROFILE_KEY);
         Tools.write(profilesFile.getAbsolutePath(), root.toString());
 
@@ -384,15 +412,14 @@ public final class CreatePackInstaller {
         }
     }
 
-    private static void clearJars(File mods) {
+    private static int countJars(File mods) {
         File[] files = mods.listFiles();
-        if (files == null) return;
+        if (files == null) return 0;
+        int count = 0;
         for (File f : files) {
-            if (f.isFile() && f.getName().toLowerCase(Locale.ROOT).endsWith(".jar")) {
-                //noinspection ResultOfMethodCallIgnored
-                f.delete();
-            }
+            if (f.isFile() && f.getName().toLowerCase(Locale.ROOT).endsWith(".jar")) count++;
         }
+        return count;
     }
 
     private static void copyDirectory(File source, File target, boolean overwrite) throws IOException {

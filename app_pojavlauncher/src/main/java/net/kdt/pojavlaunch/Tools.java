@@ -390,10 +390,15 @@ public final class Tools {
 
     public static File getGameDirPath(@NonNull MinecraftProfile minecraftProfile){
         if(minecraftProfile.gameDir != null){
-            if(minecraftProfile.gameDir.startsWith(Tools.LAUNCHERPROFILES_RTPREFIX))
-                return new File(minecraftProfile.gameDir.replace(Tools.LAUNCHERPROFILES_RTPREFIX,Tools.DIR_GAME_HOME+"/"));
-            else
-                return new File(Tools.DIR_GAME_HOME,minecraftProfile.gameDir);
+            String gameDir = minecraftProfile.gameDir;
+            if(gameDir.startsWith(Tools.LAUNCHERPROFILES_RTPREFIX))
+                return new File(gameDir.replace(Tools.LAUNCHERPROFILES_RTPREFIX,Tools.DIR_GAME_HOME+"/"));
+            /* Абсолютный путь (например, от старого установщика Create) нельзя
+               приклеивать к DIR_GAME_HOME: new File(parent, "/abs") даёт
+               parent + "/abs" и игра стартует в несуществующей папке. */
+            File direct = new File(gameDir);
+            if(direct.isAbsolute()) return direct;
+            return new File(Tools.DIR_GAME_HOME, gameDir);
         }
         return new File(Tools.DIR_GAME_NEW);
     }
