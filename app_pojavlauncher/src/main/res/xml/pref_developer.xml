@@ -12,13 +12,4 @@
 
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/nc_dev_danger_category">
-
-        <Preference
-            android:key="nc_dev_disable"
-            android:title="@string/nc_dev_disable_title"
-            android:summary="@string/nc_dev_disable_summary" />
-
-    </PreferenceCategory>
-
 </PreferenceScreen>

@@ -40,14 +40,6 @@ public class DeveloperSettingsFragment extends LauncherPreferenceFragment {
             });
         }
 
-        Preference disable = findPreference("nc_dev_disable");
-        if (disable != null) {
-            disable.setOnPreferenceClickListener(preference -> {
-                confirmDisableDeveloperMode();
-                return true;
-            });
-        }
-
         if (NewClientStore.isCreatePackInstalled(requireContext())) {
             setupCreateProfilePreferences();
         }
@@ -99,6 +91,20 @@ public class DeveloperSettingsFragment extends LauncherPreferenceFragment {
             return true;
         });
         category.addPreference(editor);
+
+        PreferenceCategory danger = new PreferenceCategory(ctx);
+        danger.setTitle(R.string.nc_dev_danger_category);
+        screen.addPreference(danger);
+
+        Preference disable = new Preference(ctx);
+        disable.setKey("nc_dev_disable");
+        disable.setTitle(R.string.nc_dev_disable_title);
+        disable.setSummary(R.string.nc_dev_disable_summary);
+        disable.setOnPreferenceClickListener(preference -> {
+            confirmDisableDeveloperMode();
+            return true;
+        });
+        danger.addPreference(disable);
     }
 
     private String createProfileKey(Context ctx) {
