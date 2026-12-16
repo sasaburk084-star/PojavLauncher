@@ -112,6 +112,7 @@
                     android:orientation="horizontal">
 
                     <ImageView
+                        android:id="@+id/vprof_editor_version_lock_icon"
                         android:layout_width="@dimen/_18sdp"
                         android:layout_height="@dimen/_18sdp"
                         android:contentDescription="@null"
@@ -133,6 +134,7 @@
                         tools:text="fabric-loader-0.20.1-1.21.4" />
 
                     <TextView
+                        android:id="@+id/vprof_editor_version_lock_text"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nc_version_locked"

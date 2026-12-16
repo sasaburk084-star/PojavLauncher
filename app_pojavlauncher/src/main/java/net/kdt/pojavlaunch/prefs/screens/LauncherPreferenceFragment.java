@@ -13,10 +13,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceScreen;
 
 import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.newclient.DeepSeekLoginActivity;
 import net.kdt.pojavlaunch.newclient.NewClientApi;
 import net.kdt.pojavlaunch.newclient.NewClientStore;
@@ -39,6 +42,29 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
         addPreferencesFromResource(R.xml.pref_main);
         setupNotificationRequestPreference();
         setupDeepSeekPreferences();
+        setupDeveloperPreferences();
+    }
+
+    /** Скрытый раздел появляется только после 5-секундного удержания шестерёнки. */
+    private void setupDeveloperPreferences() {
+        if (!NewClientStore.isDeveloperMode(requireContext())) return;
+        PreferenceScreen screen = getPreferenceScreen();
+        if (screen == null) return;
+
+        PreferenceCategory category = new PreferenceCategory(requireContext());
+        category.setTitle(R.string.nc_dev_category);
+        screen.addPreference(category);
+
+        Preference entry = new Preference(requireContext());
+        entry.setKey("nc_dev_params_entry");
+        entry.setTitle(R.string.nc_dev_params_title);
+        entry.setSummary(R.string.nc_dev_params_summary);
+        entry.setOnPreferenceClickListener(preference -> {
+            Tools.swapFragment(requireActivity(), DeveloperSettingsFragment.class,
+                    DeveloperSettingsFragment.TAG, null);
+            return true;
+        });
+        category.addPreference(entry);
     }
 
     /** «Переключить» и «Удалить подключение» для аккаунта DeepSeek. */

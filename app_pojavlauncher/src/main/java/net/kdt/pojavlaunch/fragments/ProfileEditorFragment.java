@@ -23,15 +23,18 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import net.kdt.pojavlaunch.NewClientSetup;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
+import net.kdt.pojavlaunch.newclient.NewClientStore;
 import net.kdt.pojavlaunch.multirt.RTSpinnerAdapter;
 import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.profiles.ProfileIconCache;
+import net.kdt.pojavlaunch.profiles.VersionSelectorDialog;
 import net.kdt.pojavlaunch.utils.CropperUtils;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
@@ -121,9 +124,21 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
         }
         mDefaultVersion.setOnClickListener(versionSelectListener);
 
-        /* NewClient: версия зафиксирована (Fabric 1.21.4), меняем только настройки. */
-        mDefaultVersion.setClickable(false);
-        mDefaultVersion.setEnabled(false);
+        /* NewClient 1.21.4 по-прежнему зафиксирован. В скрытом режиме
+           разработчика и только для профиля Create версия разблокируется:
+           можно выбрать установленный Fabric-профиль 1.20.1. */
+        boolean versionUnlocked = isVersionUnlocked();
+        if (versionUnlocked) {
+            mDefaultVersion.setClickable(true);
+            mDefaultVersion.setEnabled(true);
+            View lockIcon = view.findViewById(R.id.vprof_editor_version_lock_icon);
+            View lockText = view.findViewById(R.id.vprof_editor_version_lock_text);
+            if (lockIcon != null) lockIcon.setVisibility(View.GONE);
+            if (lockText != null) lockText.setVisibility(View.GONE);
+        } else {
+            mDefaultVersion.setClickable(false);
+            mDefaultVersion.setEnabled(false);
+        }
         if (mVersionSelectButton != null) mVersionSelectButton.setVisibility(View.GONE);
 
         // Set up the icon change click listener
@@ -158,9 +173,25 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
     }
 
     private View.OnClickListener getVersionSelectListener() {
-        /* NewClient: версия зафиксирована — сторонние версии Minecraft недоступны. */
-        return v -> Toast.makeText(v.getContext(), R.string.nc_only_client_download,
-                Toast.LENGTH_LONG).show();
+        return v -> {
+            if (!isVersionUnlocked()) {
+                Toast.makeText(v.getContext(), R.string.nc_only_client_download,
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+            VersionSelectorDialog.open(v.getContext(), false, (versionId, snapshot) -> {
+                mTempProfile.lastVersionId = versionId;
+                mDefaultVersion.setText(versionId);
+            });
+        };
+    }
+
+    /** Версия открыта только для скрытого Create-профиля, с явным режимом разработчика. */
+    private boolean isVersionUnlocked() {
+        Context ctx = getContext();
+        return ctx != null
+                && NewClientStore.isDeveloperMode(ctx)
+                && NewClientSetup.isCreateProfileSelected(ctx);
     }
 
 

@@ -33,4 +33,44 @@
     <string name="nc_menu_telegram_sub">Чат и поддержка</string>
     <string name="nc_menu_files">Файлы</string>
     <string name="nc_menu_files_sub">Папка игры</string>
+
+    <!-- Скрытый режим разработчика -->
+    <string name="nc_dev_unlocked">Режим разработчика включён</string>
+    <string name="nc_dev_category">Для разработчиков</string>
+    <string name="nc_dev_params_title">Параметры для разработчиков</string>
+    <string name="nc_dev_params_summary">Скрытые инструменты. Не показывайте этот экран другим.</string>
+    <string name="nc_dev_console_title">Консоль разработчика</string>
+    <string name="nc_dev_console_summary">Отдельная консоль для установки сборки Create. Обычный игровой терминал не используется.</string>
+    <string name="nc_dev_danger_category">Опасная зона</string>
+    <string name="nc_dev_disable_title">Выключить режим разработчика</string>
+    <string name="nc_dev_disable_summary">Скрыть параметры и вернуться на профиль NewClient.</string>
+    <string name="nc_dev_disable_confirm_title">Выключить режим разработчика?</string>
+    <string name="nc_dev_disable_confirm_msg">Профиль Create останется на диске, но для запуска снова будет выбран NewClient, а скрытые настройки исчезнут.</string>
+    <string name="nc_dev_disable_confirm_ok">Выключить</string>
+    <string name="nc_dev_disabled">Режим разработчика выключен</string>
+    <string name="nc_dev_profile_category">Профиль сборки</string>
+    <string name="nc_dev_profile_title">Профиль для запуска</string>
+    <string name="nc_dev_profile_newclient">NewClient 1.21.4</string>
+    <string name="nc_dev_profile_create">Create 1.20.1 Fabric</string>
+    <string name="nc_dev_profile_selected">Профиль запуска переключён</string>
+    <string name="nc_dev_profile_editor_title">Настройки профиля</string>
+    <string name="nc_dev_profile_editor_summary">Версия, рендерер, Java и папка игры. У профиля Create версия разблокирована.</string>
+
+    <!-- Консоль разработчика -->
+    <string name="nc_dev_console_brand">NC // КОНСОЛЬ РАЗРАБОТЧИКА</string>
+    <string name="nc_dev_console_subtitle">ВТОРАЯ КОНСОЛЬ</string>
+    <string name="nc_dev_console_hint">Введите секретную команду установки. Формат — по команде /help.</string>
+    <string name="nc_dev_input_hint">секретная команда…</string>
+    <string name="nc_dev_run">ВЫПОЛНИТЬ</string>
+    <string name="nc_dev_waiting">Ожидание команды</string>
+    <string name="nc_dev_stage">Этап</string>
+    <string name="nc_dev_bad_command">Неизвестная команда. Введите /help.</string>
+    <string name="nc_dev_help">Формат:\nnc://pack/install?manifest=URL&amp;key=КЛЮЧ\n\nКоманду принимает только эта скрытая консоль. Обычный игровой терминал — другой экран.</string>
+    <string name="nc_dev_running">Установка уже выполняется</string>
+    <string name="nc_dev_install_done_title">Сборка Create установлена</string>
+    <string name="nc_dev_install_done_msg">Профиль Create 1.20.1 выбран. Откройте лаунчер и нажмите «Играть»; настройки профиля разблокированы.</string>
+    <string name="nc_dev_open_launcher">В лаунчер</string>
+    <string name="nc_dev_stay">Остаться здесь</string>
+    <string name="nc_dev_error">Установка не удалась</string>
+    <string name="nc_dev_progress">%1$d%%</string>
 </resources>

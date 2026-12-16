@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <net.kdt.pojavlaunch.prefs.BackButtonPreference />
+
+    <PreferenceCategory android:title="@string/nc_dev_category">
+
+        <Preference
+            android:key="nc_dev_console"
+            android:title="@string/nc_dev_console_title"
+            android:summary="@string/nc_dev_console_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/nc_dev_danger_category">
+
+        <Preference
+            android:key="nc_dev_disable"
+            android:title="@string/nc_dev_disable_title"
+            android:summary="@string/nc_dev_disable_summary" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

@@ -72,8 +72,11 @@ public class TestStorageActivity extends Activity {
            остаётся только для первого запуска/входа. */
         boolean ready = false;
         try {
-            ready = net.kdt.pojavlaunch.newclient.NewClientStore.isLinked(this)
-                    && net.kdt.pojavlaunch.newclient.NcFlowService.isClientInstalled(this);
+            /* Для отдельного Create-профиля терминал подключения/установки
+               NewClient не нужен: игра и моды уже разложены установщиком. */
+            ready = NewClientSetup.isCreateProfileSelected(this)
+                    || (net.kdt.pojavlaunch.newclient.NewClientStore.isLinked(this)
+                    && net.kdt.pojavlaunch.newclient.NcFlowService.isClientInstalled(this));
         } catch (Throwable ignored) {
         }
         Intent intent = new Intent(this, ready

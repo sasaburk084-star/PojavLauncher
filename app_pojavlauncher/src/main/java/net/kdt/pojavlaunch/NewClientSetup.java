@@ -19,6 +19,17 @@ public final class NewClientSetup {
     /** Базовая версия Minecraft, на которой стоит клиент. */
     public static final String BASE_VERSION_ID = "1.21.4";
     public static final String FABRIC_VERSION_ID = "fabric-loader-0.20.1-" + BASE_VERSION_ID;
+
+    /* ---------- скрытая сборка Create (отдельный профиль 1.20.1) ---------- */
+    /** Стабильный ключ профиля, чтобы переустановка обновляла его, а не плодила копии. */
+    public static final String CREATE_PROFILE_KEY = "c8f1d2e3-4a5b-6c7d-8e9f-0a1b2c3d4e5f";
+    public static final String CREATE_PROFILE_NAME = "Create 1.20.1 Fabric";
+    public static final String CREATE_BASE_VERSION_ID = "1.20.1";
+    public static final String CREATE_VERSION_ID = "fabric-loader-0.20.1-" + CREATE_BASE_VERSION_ID;
+    public static final String CREATE_GAME_DIR_NAME = "create-1.20.1";
+    /** Маркер в gameDir: по нему лаунчер не подсовывает мод NewClient 1.21.4. */
+    public static final String CREATE_MARKER = ".newclient-create-pack";
+
     public static final String LAUNCHER_URL = "https://nc-relay.vercel.app/app/update";
     public static final String TELEGRAM_URL = "https://t.me/NEWERCLIENTI_BOT";
 
@@ -150,9 +161,10 @@ public final class NewClientSetup {
 
     /**
      * Гарантирует, что в launcher_profiles.json есть наш профиль NewClient с
-     * правильной версией Fabric и что выбран именно он. Это убирает
-     * необходимость заходить в «Настройки → Профиль → Сохранить» перед
-     * запуском: кнопка «Играть» всегда находит готовый профиль.
+     * правильной версией Fabric. Если пользователь через скрытый режим
+     * разработчика выбрал отдельный профиль Create (маркер в gameDir), его
+     * выбор НЕ перезаписывается: иначе кнопка «Играть» всегда возвращала бы
+     * NewClient 1.21.4 и сборка Create была бы недоступна.
      */
     public static void ensureProfile(Context ctx) {
         try {
@@ -170,6 +182,8 @@ public final class NewClientSetup {
                 profiles = new org.json.JSONObject();
                 root.put("profiles", profiles);
             }
+            String current = currentProfileKey();
+            boolean keepCreate = isCreateProfileJson(ctx, profiles.optJSONObject(current));
             org.json.JSONObject p = profiles.optJSONObject(PROFILE_KEY);
             if (p == null) {
                 p = new org.json.JSONObject();
@@ -183,13 +197,118 @@ public final class NewClientSetup {
             if (args.isEmpty() || args.contains("-Xmx2048m")) {
                 p.put("javaArgs", LauncherPreferences.DEFAULT_JVM_ARGS);
             }
-            root.put("selectedProfile", PROFILE_KEY);
+            if (!keepCreate) {
+                root.put("selectedProfile", PROFILE_KEY);
+            }
             Tools.write(f.getAbsolutePath(), root.toString());
-            LauncherPreferences.DEFAULT_PREF.edit()
-                    .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, PROFILE_KEY)
-                    .apply();
+            if (!keepCreate) {
+                LauncherPreferences.DEFAULT_PREF.edit()
+                        .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, PROFILE_KEY)
+                        .apply();
+            }
+            LauncherProfiles.mainProfileJson = null;
         } catch (Throwable t) {
             Log.e("NewClientSetup", "ensureProfile failed", t);
+        }
+    }
+
+    /** Текущий ключ профиля из настроек (с фолбэком на NewClient). */
+    public static String currentProfileKey() {
+        try {
+            String key = LauncherPreferences.DEFAULT_PREF.getString(
+                    LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
+            return key == null ? "" : key;
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    /**
+     * Выбран ли сейчас отдельный профиль Create. Проверяем реальный маркер в
+     * gameDir, а не только сохранённый флаг: так лаунчер не застрянет на
+     * Create, если папку удалили.
+     */
+    public static boolean isCreateProfileSelected(Context ctx) {
+        if (!NewClientStore.isDeveloperMode(ctx)) return false;
+        try {
+            String key = currentProfileKey();
+            if (key.isEmpty()) return false;
+            if (LauncherProfiles.mainProfileJson == null
+                    || LauncherProfiles.mainProfileJson.profiles == null
+                    || !LauncherProfiles.mainProfileJson.profiles.containsKey(key)) {
+                LauncherProfiles.mainProfileJson = null;
+                LauncherProfiles.load();
+            }
+            if (LauncherProfiles.mainProfileJson != null
+                    && LauncherProfiles.mainProfileJson.profiles != null) {
+                MinecraftProfile p = LauncherProfiles.mainProfileJson.profiles.get(key);
+                if (isCreateProfile(gameDirPath(p))) return true;
+            }
+            /* Фолбэк: профиль мог быть выбран, но JSON ещё не перечитан. */
+            String savedKey = NewClientStore.createProfileKey(ctx);
+            return NewClientStore.isCreatePackInstalled(ctx) && !savedKey.isEmpty()
+                    && savedKey.equals(key)
+                    && new File(createGameDir(), CREATE_MARKER).isFile();
+        } catch (Throwable t) {
+            Log.e("NewClientSetup", "isCreateProfileSelected failed", t);
+            return false;
+        }
+    }
+
+    public static boolean isCreateProfile(MinecraftProfile p) {
+        return p != null && isCreateProfile(gameDirPath(p));
+    }
+
+    private static boolean isCreateProfile(File gameDir) {
+        return gameDir != null && new File(gameDir, CREATE_MARKER).isFile();
+    }
+
+    private static File gameDirPath(MinecraftProfile p) {
+        if (p == null) return null;
+        try {
+            return Tools.getGameDirPath(p);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static boolean isCreateProfileJson(Context ctx, org.json.JSONObject p) {
+        if (p == null) return false;
+        String gd = p.optString("gameDir", "");
+        if (gd.isEmpty()) return false;
+        File dir = new File(gd);
+        if (!dir.isAbsolute()) dir = new File(Tools.DIR_GAME_HOME, gd);
+        return isCreateProfile(dir);
+    }
+
+    /** Папка скрытой сборки Create. */
+    public static File createGameDir() {
+        File base = Tools.DIR_GAME_HOME == null ? null : new File(Tools.DIR_GAME_HOME);
+        if (base == null) base = new File(Tools.DIR_GAME_NEW);
+        return new File(base, CREATE_GAME_DIR_NAME);
+    }
+
+    /**
+     * Переключить профиль запуска. Используется и установщиком Create, и
+     * списком профилей в скрытых параметрах разработчика.
+     */
+    public static void selectProfile(Context ctx, String key) {
+        if (key == null || key.isEmpty()) return;
+        try {
+            LauncherPreferences.DEFAULT_PREF.edit()
+                    .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, key)
+                    .apply();
+            java.io.File f = new java.io.File(Tools.GAME_PROFILES_FILE);
+            org.json.JSONObject root = new org.json.JSONObject();
+            if (f.isFile()) {
+                String s = Tools.read(f.getAbsolutePath());
+                if (s != null && !s.trim().isEmpty()) root = new org.json.JSONObject(s);
+            }
+            root.put("selectedProfile", key);
+            Tools.write(f.getAbsolutePath(), root.toString());
+            LauncherProfiles.mainProfileJson = null;
+        } catch (Throwable t) {
+            Log.e("NewClientSetup", "selectProfile failed", t);
         }
     }
 
@@ -235,6 +354,10 @@ public final class NewClientSetup {
      */
     public static void ensureClientMod(Context ctx) {
         try {
+            /* В профиль Create нельзя копировать NewClient 1.21.4: Fabric
+               откажется загружать мод с другой версией Minecraft, а гейт
+               клиента всё равно не должен применяться к 1.20.1. */
+            if (isCreateProfileSelected(ctx)) return;
             ensureProfile(ctx);
             File gd = gameDir(ctx);
             if (gd == null) return;

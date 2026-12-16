@@ -7,6 +7,8 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -65,6 +67,7 @@ public class LauncherActivity extends BaseActivity {
     private ProgressServiceKeeper mProgressServiceKeeper;
     private ModloaderInstallTracker mInstallTracker;
     private NotificationManager mNotificationManager;
+    private Runnable mDeveloperUnlockRunnable;
 
     /* Allows to switch from one button "type" to another */
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
@@ -233,6 +236,7 @@ public class LauncherActivity extends BaseActivity {
         ProgressKeeper.addTaskCountListener((mProgressServiceKeeper = new ProgressServiceKeeper(this)));
 
         mSettingsButton.setOnClickListener(mSettingButtonListener);
+        setupDeveloperUnlock();
         if (mLanguageButton != null) {
             mLanguageButton.setOnClickListener(v -> NcLanguageDialog.show(this, this::recreate));
         }
@@ -376,6 +380,38 @@ public class LauncherActivity extends BaseActivity {
     }
 
     /** Stuff all the view boilerplate here */
+    /**
+     * Скрытый вход: удерживать шестерёнку 5 секунд. Обычный клик продолжает
+     * открывать настройки; после разблокировки там появляется раздел
+     * «Параметры для разработчиков».
+     */
+    private void setupDeveloperUnlock() {
+        if (mSettingsButton == null) return;
+        mSettingsButton.setOnTouchListener((v, event) -> {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                if (net.kdt.pojavlaunch.newclient.NewClientStore.isDeveloperMode(this)) {
+                    return false;
+                }
+                if (mDeveloperUnlockRunnable != null) {
+                    v.removeCallbacks(mDeveloperUnlockRunnable);
+                }
+                mDeveloperUnlockRunnable = () -> {
+                    net.kdt.pojavlaunch.newclient.NewClientStore.setDeveloperMode(this, true);
+                    v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                    Toast.makeText(this, R.string.nc_dev_unlocked, Toast.LENGTH_LONG).show();
+                };
+                v.postDelayed(mDeveloperUnlockRunnable, 5000L);
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                if (mDeveloperUnlockRunnable != null) {
+                    v.removeCallbacks(mDeveloperUnlockRunnable);
+                    mDeveloperUnlockRunnable = null;
+                }
+            }
+            return false;
+        });
+    }
+
     private void bindViews(){
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);

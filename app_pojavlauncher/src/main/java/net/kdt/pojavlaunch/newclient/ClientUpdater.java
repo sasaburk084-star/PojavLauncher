@@ -63,6 +63,9 @@ public final class ClientUpdater {
     /** Блокирующая проверка на старте: при наличии обновления открывает экран. */
     public static void enforce(final Activity activity) {
         if (activity == null || activity.isFinishing()) return;
+        /* У сборки Create свой профиль 1.20.1 без мода NewClient. Клиентский
+           апдейтер не должен блокировать её запуск и подменять gameDir. */
+        if (NewClientSetup.isCreateProfileSelected(activity)) return;
         check(activity, true, (forced, version, code, notes, url, sha1) -> {
             if (forced && !activity.isFinishing()) {
                 NewClientStore.saveRequiredClientUpdate(activity, version, code, notes, url, sha1, true);

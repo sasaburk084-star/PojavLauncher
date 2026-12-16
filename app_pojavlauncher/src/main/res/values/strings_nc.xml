@@ -33,4 +33,44 @@
     <string name="nc_menu_telegram_sub">Chat &amp; support</string>
     <string name="nc_menu_files">Files</string>
     <string name="nc_menu_files_sub">Game folder</string>
+
+    <!-- Hidden developer mode -->
+    <string name="nc_dev_unlocked">Developer mode enabled</string>
+    <string name="nc_dev_category">Developer</string>
+    <string name="nc_dev_params_title">Developer parameters</string>
+    <string name="nc_dev_params_summary">Hidden tools. Do not share this screen.</string>
+    <string name="nc_dev_console_title">Developer console</string>
+    <string name="nc_dev_console_summary">Separate console for installing the Create build. The normal game terminal is not used.</string>
+    <string name="nc_dev_danger_category">Danger zone</string>
+    <string name="nc_dev_disable_title">Disable developer mode</string>
+    <string name="nc_dev_disable_summary">Hide developer parameters and return to the NewClient profile.</string>
+    <string name="nc_dev_disable_confirm_title">Disable developer mode?</string>
+    <string name="nc_dev_disable_confirm_msg">The Create profile will remain on disk, but the launch profile will switch back to NewClient and the hidden settings will disappear.</string>
+    <string name="nc_dev_disable_confirm_ok">Disable</string>
+    <string name="nc_dev_disabled">Developer mode disabled</string>
+    <string name="nc_dev_profile_category">Build profile</string>
+    <string name="nc_dev_profile_title">Launch profile</string>
+    <string name="nc_dev_profile_newclient">NewClient 1.21.4</string>
+    <string name="nc_dev_profile_create">Create 1.20.1 Fabric</string>
+    <string name="nc_dev_profile_selected">Launch profile switched</string>
+    <string name="nc_dev_profile_editor_title">Profile settings</string>
+    <string name="nc_dev_profile_editor_summary">Version, renderer, Java and game folder. The Create profile has an unlocked version.</string>
+
+    <!-- Developer console -->
+    <string name="nc_dev_console_brand">NC // DEV CONSOLE</string>
+    <string name="nc_dev_console_subtitle">SECOND CONSOLE</string>
+    <string name="nc_dev_console_hint">Enter the secret install command. Type /help for the format.</string>
+    <string name="nc_dev_input_hint">secret command…</string>
+    <string name="nc_dev_run">RUN</string>
+    <string name="nc_dev_waiting">Waiting for command</string>
+    <string name="nc_dev_stage">Stage</string>
+    <string name="nc_dev_bad_command">Unknown command. Type /help.</string>
+    <string name="nc_dev_help">Format:\nnc://pack/install?manifest=URL&amp;key=KEY\n\nOnly the hidden console accepts this command. The normal game terminal is a different screen.</string>
+    <string name="nc_dev_running">Installation is already running</string>
+    <string name="nc_dev_install_done_title">Create build installed</string>
+    <string name="nc_dev_install_done_msg">The Create 1.20.1 profile is selected. Open the launcher and press Play; profile settings are unlocked.</string>
+    <string name="nc_dev_open_launcher">Open launcher</string>
+    <string name="nc_dev_stay">Stay here</string>
+    <string name="nc_dev_error">Installation failed</string>
+    <string name="nc_dev_progress">%1$d%%</string>
 </resources>

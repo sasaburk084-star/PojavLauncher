@@ -433,4 +433,44 @@ public final class NewClientStore {
     public static String cupdNotes(Context c) { return prefs(c).getString("cupd_notes", ""); }
     public static String cupdUrl(Context c) { return prefs(c).getString("cupd_url", ""); }
     public static String cupdSha1(Context c) { return prefs(c).getString("cupd_sha1", ""); }
+
+    /* ---------------------- скрытый режим разработчика ---------------------- */
+
+    /** Режим разработчика включается долгим нажатием на шестерёнку (5 секунд). */
+    public static boolean isDeveloperMode(Context c) {
+        return prefs(c).getBoolean("dev_mode", false);
+    }
+
+    public static void setDeveloperMode(Context c, boolean enabled) {
+        prefs(c).edit().putBoolean("dev_mode", enabled).apply();
+    }
+
+    /** Установлена ли дополнительная сборка Create (отдельный профиль 1.20.1). */
+    public static boolean isCreatePackInstalled(Context c) {
+        return prefs(c).getBoolean("dev_create_installed", false);
+    }
+
+    public static String createPackVersion(Context c) {
+        return prefs(c).getString("dev_create_version", "");
+    }
+
+    public static String createProfileKey(Context c) {
+        return prefs(c).getString("dev_create_profile", "");
+    }
+
+    public static void setCreatePackInstalled(Context c, String version, String profileKey) {
+        prefs(c).edit()
+                .putBoolean("dev_create_installed", true)
+                .putString("dev_create_version", version == null ? "" : version)
+                .putString("dev_create_profile", profileKey == null ? "" : profileKey)
+                .apply();
+    }
+
+    public static void clearCreatePackInstalled(Context c) {
+        prefs(c).edit()
+                .remove("dev_create_installed")
+                .remove("dev_create_version")
+                .remove("dev_create_profile")
+                .apply();
+    }
 }

@@ -184,11 +184,16 @@ public class MinecraftDownloader {
         return Math.max(0, Math.min(100, progress));
     }
 
-    /** Разрешены только версии, относящиеся к единому клиенту NewClient. */
+    /**
+     * Разрешены версии единого клиента NewClient (1.21.4) и отдельный
+     * Create-профиль 1.20.1, который ставится только из скрытой консоли.
+     */
     private static boolean isAllowedVersion(String versionName) {
         if (versionName == null) return false;
         return NewClientSetup.FABRIC_VERSION_ID.equals(versionName)
-                || NewClientSetup.BASE_VERSION_ID.equals(versionName);
+                || NewClientSetup.BASE_VERSION_ID.equals(versionName)
+                || NewClientSetup.CREATE_VERSION_ID.equals(versionName)
+                || NewClientSetup.CREATE_BASE_VERSION_ID.equals(versionName);
     }
 
     private File createGameJsonPath(String versionId) {
