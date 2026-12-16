@@ -327,14 +327,18 @@ public class MainMenuFragment extends Fragment {
                 final List<NewClientStore.Account> list = NewClientApi.accounts(token);
                 NewClientStore.saveAccounts(appCtx, list);
                 main.post(() -> {
+                    /* Фрагмент мог быть уже отсоединён (поворот/уход с экрана),
+                       поэтому нельзя звать requireContext()/getString(). */
+                    if (!isAdded()) return;
                     renderAccountManager();
                     if (mStatusView != null) {
-                        mStatusView.setText(getString(R.string.nc_home_synced,
+                        mStatusView.setText(appCtx.getString(R.string.nc_home_synced,
                                 android.text.format.DateFormat.format("HH:mm", System.currentTimeMillis())));
                     }
                 });
             } catch (final Exception e) {
                 main.post(() -> {
+                    if (!isAdded()) return;
                     if (showProgress && mStatusView != null) {
                         mStatusView.setText(R.string.nc_home_sync_failed);
                     }

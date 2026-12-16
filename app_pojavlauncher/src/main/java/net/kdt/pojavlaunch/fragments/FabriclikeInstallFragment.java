@@ -124,6 +124,7 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
     @Override
     public void onDownloadFinished(File downloadedFile) {
         Tools.runOnUiThread(()->{
+            if(!isAdded()) return;
 
             getListenerProxy().detachListener();
             setListenerProxy(null);
@@ -141,6 +142,7 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
     @Override
     public void onDataNotAvailable() {
         Tools.runOnUiThread(()->{
+            if(!isAdded()) return;
             Context context = requireContext();
             getListenerProxy().detachListener();
             setListenerProxy(null);
@@ -154,6 +156,7 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
     @Override
     public void onDownloadError(Exception e) {
         Tools.runOnUiThread(()-> {
+            if(!isAdded()) return;
             Context context = requireContext();
             getListenerProxy().detachListener();
             setListenerProxy(null);
@@ -187,7 +190,7 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
 
     private void onException(Future<?> myFuture, Exception e) {
         Tools.runOnUiThread(()->{
-            if(myFuture.isCancelled()) return;
+            if(!isAdded() || myFuture.isCancelled()) return;
             stopLoading();
             if(e != null) Tools.showError(requireContext(), e);
             mRetryView.setVisibility(View.VISIBLE);
@@ -229,7 +232,7 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
         }
         private void onFinished(Future<?> myFuture) {
             Tools.runOnUiThread(()->{
-                if(myFuture.isCancelled()) return;
+                if(!isAdded() || myFuture.isCancelled()) return;
                 stopLoading();
                 updateLoaderSpinner();
             });
@@ -276,7 +279,7 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
         }
         private void onFinished(Future<?> myFuture) {
             Tools.runOnUiThread(()->{
-                if(myFuture.isCancelled()) return;
+                if(!isAdded() || myFuture.isCancelled()) return;
                 stopLoading();
                 updateGameSpinner();
             });
