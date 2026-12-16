@@ -59,13 +59,13 @@
     <!-- Developer console -->
     <string name="nc_dev_console_brand">NC // DEV CONSOLE</string>
     <string name="nc_dev_console_subtitle">SECOND CONSOLE</string>
-    <string name="nc_dev_console_hint">Enter the secret install command. Type /help for the format.</string>
+    <string name="nc_dev_console_hint">Paste the secret command. Type /help for formats; the short command also works.</string>
     <string name="nc_dev_input_hint">secret command…</string>
     <string name="nc_dev_run">RUN</string>
     <string name="nc_dev_waiting">Waiting for command</string>
     <string name="nc_dev_stage">Stage</string>
     <string name="nc_dev_bad_command">Unknown command. Type /help.</string>
-    <string name="nc_dev_help">Format:\nnc://pack/install?manifest=URL&amp;key=KEY\n\nOnly the hidden console accepts this command. The normal game terminal is a different screen.</string>
+    <string name="nc_dev_help">Short command (manifest is built in):\nnc://pack/install?key=NC-CREATE-1201-FABRIC\n\nLong form (with URL):\nnc://pack/install?manifest=URL&amp;key=KEY\n\nLine breaks are allowed — the launcher strips them.\nOnly the hidden console accepts this command. The normal game terminal is a different screen.</string>
     <string name="nc_dev_running">Installation is already running</string>
     <string name="nc_dev_install_done_title">Create build installed</string>
     <string name="nc_dev_install_done_msg">The Create 1.20.1 profile is selected. Open the launcher and press Play; profile settings are unlocked.</string>

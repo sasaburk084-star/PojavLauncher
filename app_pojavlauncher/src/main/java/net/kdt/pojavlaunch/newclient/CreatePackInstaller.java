@@ -38,6 +38,9 @@ public final class CreatePackInstaller {
     /** Часть «секретной» команды. Без неё консоль не запускает установку. */
     public static final String COMMAND_TOKEN = "NC-CREATE-1201-FABRIC";
     public static final String COMMAND_PREFIX = "nc://pack/install";
+    /** Ссылка по умолчанию для короткой команды. */
+    public static final String DEFAULT_MANIFEST_URL =
+            "https://github.com/sasaburk084-star/PojavLauncher/releases/download/create-pack-latest/create-pack.json";
 
     public static final int LOG_INFO = 0;
     public static final int LOG_OK = 1;
@@ -67,38 +70,67 @@ public final class CreatePackInstaller {
     /** Разобрать команду консоли. Бросает IllegalArgumentException с понятным текстом. */
     public static ParsedCommand parseCommand(String raw) {
         if (raw == null) throw new IllegalArgumentException("Пустая команда");
-        String s = raw.trim();
-        if (s.isEmpty()) throw new IllegalArgumentException("Пустая команда");
+        String rawTrim = raw.trim();
+        if (rawTrim.isEmpty()) throw new IllegalArgumentException("Пустая команда");
 
         String manifest = "";
         String key = "";
-        if (s.startsWith("nc://")) {
-            Uri uri = Uri.parse(s);
-            manifest = uri.getQueryParameter("manifest");
-            if (manifest == null || manifest.isEmpty()) manifest = uri.getQueryParameter("url");
-            key = uri.getQueryParameter("key");
-            if (key == null) key = uri.getQueryParameter("token");
-        } else if (s.startsWith("ncpack ")) {
-            String[] parts = s.split("\\s+", 3);
-            manifest = parts.length > 1 ? parts[1] : "";
-            key = parts.length > 2 ? parts[2] : "";
-        } else if (s.startsWith("https://")) {
-            manifest = s;
-            key = COMMAND_TOKEN;
+
+        if (rawTrim.regionMatches(true, 0, "ncpack", 0, 6)) {
+            /* ncpack <url> <key>: ключ — последний токен, URL — всё до него.
+               Так URL можно вставлять даже с переносами строк. */
+            String rest = rawTrim.substring(6).trim();
+            int keyStart = rest.length();
+            while (keyStart > 0 && !Character.isWhitespace(rest.charAt(keyStart - 1))) keyStart--;
+            key = stripWhitespace(rest.substring(keyStart));
+            manifest = stripWhitespace(rest.substring(0, keyStart));
         } else {
-            throw new IllegalArgumentException("Неизвестная команда");
+            /* Убираем ВСЕ пробелы, переносы и невидимые символы: длинную
+               команду часто вставляют из Telegram, где URL переносится
+               на новую строку с отступом. */
+            String s = stripWhitespace(rawTrim);
+            if (s.startsWith("nc://")) {
+                Uri uri = Uri.parse(s);
+                manifest = stripWhitespace(uri.getQueryParameter("manifest"));
+                if (manifest.isEmpty()) manifest = stripWhitespace(uri.getQueryParameter("url"));
+                key = stripWhitespace(uri.getQueryParameter("key"));
+                if (key.isEmpty()) key = stripWhitespace(uri.getQueryParameter("token"));
+            } else if (s.startsWith("https://")) {
+                manifest = s;
+                key = COMMAND_TOKEN;
+            } else if (s.equals(COMMAND_TOKEN)) {
+                /* Совсем короткая форма: только секретный ключ. */
+                manifest = DEFAULT_MANIFEST_URL;
+                key = COMMAND_TOKEN;
+            } else {
+                throw new IllegalArgumentException("Неизвестная команда");
+            }
         }
 
-        if (manifest == null || manifest.isEmpty()) {
-            throw new IllegalArgumentException("В команде нет ссылки на манифест");
-        }
-        if (key == null || !COMMAND_TOKEN.equals(key.trim())) {
+        /* Короткая команда без ссылки — подставляем встроенный манифест. */
+        if (manifest == null || manifest.isEmpty()) manifest = DEFAULT_MANIFEST_URL;
+
+        if (key == null || !COMMAND_TOKEN.equals(stripWhitespace(key))) {
             throw new IllegalArgumentException("Неверный ключ команды");
         }
+        manifest = stripWhitespace(manifest);
         if (!isAllowedUrl(manifest)) {
             throw new IllegalArgumentException("Ссылка на манифест с неразрешённого хоста");
         }
-        return new ParsedCommand(manifest.trim(), key.trim());
+        return new ParsedCommand(manifest, COMMAND_TOKEN);
+    }
+
+    /** Убрать пробелы, переносы строк, NBSP и zero-width/BOM-символы. */
+    private static String stripWhitespace(String in) {
+        if (in == null) return "";
+        StringBuilder out = new StringBuilder(in.length());
+        for (int i = 0; i < in.length(); i++) {
+            char c = in.charAt(i);
+            if (Character.isWhitespace(c) || Character.isSpaceChar(c)
+                    || c == '\u200B' || c == '\uFEFF') continue;
+            out.append(c);
+        }
+        return out.toString();
     }
 
     private static boolean isAllowedUrl(String url) {
@@ -407,9 +439,20 @@ public final class CreatePackInstaller {
     }
 
     private static String humanError(Throwable t) {
-        String msg = t.getMessage();
-        if (msg == null || msg.trim().isEmpty()) msg = t.getClass().getSimpleName();
-        return msg;
+        StringBuilder sb = new StringBuilder();
+        Throwable cur = t;
+        int depth = 0;
+        while (cur != null && depth < 5) {
+            String msg = cur.getMessage();
+            if (msg != null && !msg.trim().isEmpty() && sb.indexOf(msg) < 0) {
+                if (sb.length() > 0) sb.append(" / ");
+                sb.append(msg);
+            }
+            cur = cur.getCause();
+            depth++;
+        }
+        if (sb.length() == 0) sb.append(t.getClass().getSimpleName());
+        return sb.toString();
     }
 
     private static void log(Listener l, int level, String text) {

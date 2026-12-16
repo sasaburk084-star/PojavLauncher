@@ -59,13 +59,13 @@
     <!-- Консоль разработчика -->
     <string name="nc_dev_console_brand">NC // КОНСОЛЬ РАЗРАБОТЧИКА</string>
     <string name="nc_dev_console_subtitle">ВТОРАЯ КОНСОЛЬ</string>
-    <string name="nc_dev_console_hint">Введите секретную команду установки. Формат — по команде /help.</string>
+    <string name="nc_dev_console_hint">Вставьте секретную команду. /help — форматы, короткая команда тоже работает.</string>
     <string name="nc_dev_input_hint">секретная команда…</string>
     <string name="nc_dev_run">ВЫПОЛНИТЬ</string>
     <string name="nc_dev_waiting">Ожидание команды</string>
     <string name="nc_dev_stage">Этап</string>
     <string name="nc_dev_bad_command">Неизвестная команда. Введите /help.</string>
-    <string name="nc_dev_help">Формат:\nnc://pack/install?manifest=URL&amp;key=КЛЮЧ\n\nКоманду принимает только эта скрытая консоль. Обычный игровой терминал — другой экран.</string>
+    <string name="nc_dev_help">Короткая команда (ссылка уже встроена):\nnc://pack/install?key=NC-CREATE-1201-FABRIC\n\nДлинная (со ссылкой):\nnc://pack/install?manifest=URL&amp;key=КЛЮЧ\n\nМожно вставлять с переносами строк — лаунчер их уберёт.\nКоманду принимает только эта скрытая консоль. Обычный игровой терминал — другой экран.</string>
     <string name="nc_dev_running">Установка уже выполняется</string>
     <string name="nc_dev_install_done_title">Сборка Create установлена</string>
     <string name="nc_dev_install_done_msg">Профиль Create 1.20.1 выбран. Откройте лаунчер и нажмите «Играть»; настройки профиля разблокированы.</string>
